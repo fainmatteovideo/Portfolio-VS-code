@@ -1474,6 +1474,47 @@ h3 {
 }
 
 .about__text { display: grid; gap: 1.25rem; max-width: 58ch; color: var(--c-text-muted); }
+/* "My path": sul computer i paragrafi si leggono sempre; sul telefono stanno in una tendina */
+.about__path-inner { display: grid; gap: 1.25rem; }
+.about__more { display: none; }
+@media (max-width: 899px) {
+  .about__more {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.6em;
+    padding: 0.7rem 0;
+    border-bottom: 1.5px solid var(--c-yellow);
+    color: var(--c-text);
+    cursor: pointer;
+  }
+  .about__more svg {
+    width: 0.9em;
+    height: 0.9em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    transition: transform 0.5s var(--ease);
+  }
+  .about__more[aria-expanded="true"] svg { transform: rotate(180deg); }
+  /* apertura morbida: l'altezza passa da 0 a quella del testo, e il testo compare in dissolvenza */
+  .about__path {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: -1.25rem;   /* chiusa non lascia lo spazio della griglia */
+    transition: grid-template-rows 0.7s var(--ease), margin-top 0.7s var(--ease);
+  }
+  .about__path-inner {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  .about__path.is-open { grid-template-rows: 1fr; margin-top: 0; }
+  .about__path.is-open .about__path-inner { opacity: 1; transition-delay: 0.15s; }
+  /* il chiaroscuro del foglio verde si adatta alla sua altezza, aperto o chiuso (niente macchie ripetute) */
+  .about__sheet { background-size: auto, 100% 100%, auto; }
+}
 .about__lead {
   color: var(--c-text);
   font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.6rem);
@@ -2817,6 +2858,15 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
    - Menu e barra delle categorie: fondo pieno invece del vetro sfocato, che durante gli spostamenti
      va ricalcolato a ogni fotogramma e faceva scattare il movimento. */
 @media (max-width: 1023px), (hover: none) {
+  /* apertura senza sipario: scorre via come una sezione normale e i lavori arrivano subito sotto */
+  .hero { position: relative; clip-path: none; }
+  .hero__content { transform: none; opacity: 1; will-change: auto; }
+  .hero__video::before { opacity: 0; }
+  /* in fondo il video sfuma nel nero dei lavori, senza un bordo netto */
+  .hero {
+    -webkit-mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
+    mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
+  }
   .hero__video { transform: none; }
   .hero__video iframe,
   .hero__poster { filter: none; }

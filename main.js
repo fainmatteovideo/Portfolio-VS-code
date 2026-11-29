@@ -1409,9 +1409,14 @@
   const topBlock = [workHead, workHint, workFilters].filter(Boolean);
   let blockShift = 0;
   let filtersDocBottom = null;   // si ricalcola (null) quando cambia l'impaginazione
+  // telefono e tablet: niente sipario, l'apertura scorre via normalmente e i lavori arrivano sotto
+  // (il sipario, ricalcolato a ogni fotogramma sopra un video a tutto schermo, andava a scatti)
+  const simpleMQ = window.matchMedia("(max-width: 1023px), (hover: none)");
+  let openingReset = false;
   const pullHead = () => {
     filtersDocBottom = null;
     if (!workHead || !workFilters || !workHint) return;
+    if (simpleMQ.matches) { workHead.style.marginTop = ""; return; }
     const current = parseFloat(workHead.style.marginTop) || 0;
     const mb = parseFloat(getComputedStyle(workHint).marginBottom) || 0;
     // distanza dall'inizio della sezione al fondo delle categorie, senza lo spostamento attuale
@@ -1437,8 +1442,20 @@
   pullHead();
   window.addEventListener("resize", pullHead);
   if (document.fonts) document.fonts.ready.then(pullHead);
+  simpleMQ.addEventListener("change", () => { pullHead(); openingReset = false; queueFrame(); });
+  // toglie una volta tutti gli spostamenti, le dissolvenze e il taglio lasciati dal sipario
+  const resetOpening = () => {
+    if (openingReset) return;
+    openingReset = true;
+    topBlock.forEach((el) => { el.style.transform = ""; el.style.opacity = ""; });
+    document.querySelectorAll("#work-intro, #work-intro-more, .showcase__dots, .showcase__stage, .showcase__note, #photo-box").forEach((el) => { el.style.opacity = ""; });
+    ["--hero-p", "--hero-cut-top", "--hero-cut"].forEach((v) => hero.style.removeProperty(v));
+    hero.classList.remove("is-past");
+  };
   if (!reducedMotion && hero) {
     onFrame(() => {
+      if (simpleMQ.matches) { resetOpening(); return; }
+      openingReset = false;
       // bordo inferiore della banda alta (finché l'apertura non è chiusa del tutto)
       const c = curtain();
       // il blocco iniziale scende intero insieme al bordo della banda alta: il suo fondo (le categorie)
@@ -1475,6 +1492,7 @@
       });
     });
     onFrame(() => {
+      if (simpleMQ.matches) return;
       const p = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight * 0.8)));
       hero.style.setProperty("--hero-p", p.toFixed(3));
       // sipario: alto e basso si chiudono insieme, chiuso quando Selected works è a metà schermo
@@ -1570,6 +1588,22 @@
       // il menu prende il colore del pannello chiaro che ha sotto (crema, poi il foglio di About)
       nav.classList.toggle("is-light", (actTop < navH && aboutTop > navH) || contactTop < navH);
       nav.classList.toggle("is-light-2", aboutTop <= navH && sheetBottom > navH);
+    });
+  }
+
+  /* About, telefono: la storia ("My path") si apre e si chiude come una tendina */
+  const pathToggle = document.querySelector(".about__more");
+  const pathBox = document.getElementById("about-path");
+  if (pathToggle && pathBox) {
+    pathToggle.addEventListener("click", () => {
+      const open = pathToggle.getAttribute("aria-expanded") !== "true";
+      pathToggle.setAttribute("aria-expanded", String(open));
+      pathBox.classList.toggle("is-open", open);
+      track("My path", { open: open ? "yes" : "no" });
+    });
+    // a fine apertura la pagina è più lunga: le sezioni che si agganciano sotto ricalcolano le misure
+    pathBox.addEventListener("transitionend", (e) => {
+      if (e.target === pathBox && e.propertyName === "grid-template-rows") window.dispatchEvent(new Event("resize"));
     });
   }
 
