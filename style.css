@@ -2775,13 +2775,18 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
 }
 /* coperto da About: sparisce */
 .act.is-covered { visibility: hidden; opacity: 0; }
+/* telefono e tablet: come per i lavori, il pannello NON resta agganciato (fermo dietro About
+   vibrava e, nella sfumatura in fondo al foglio verde, a volte ricompariva il sentiero tratteggiato).
+   Scorre via normalmente e About sale sopra la sua parte finale, con il taglio diagonale. */
 @media (max-width: 1023px), (hover: none) {
-  /* telefono e tablet: aggancio in svh come per .work; About sale sopra il pannello fermo */
   .act {
-    top: min(0px, calc(100vh - var(--act-h, 0px)));
-    top: min(0px, calc(100svh - var(--act-h, 0px)));
+    position: relative;
+    top: auto;
+    padding-bottom: 14vh;
   }
   .act.is-covered { visibility: visible; opacity: 1; }
+  .act + .about,
+  .about { margin-top: -14vh; }
 }
 /* quando About copre tutto lo schermo, lavori e pannello crema sotto spariscono del tutto:
    Collaboration non ha uno sfondo suo e sotto deve vedersi solo lo sfondo della pagina */
