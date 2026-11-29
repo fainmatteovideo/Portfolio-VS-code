@@ -26,6 +26,33 @@
   });
   const viewH = () => touchMQ.matches ? stableH : window.innerHeight;
 
+  /* --- Statistiche (Umami, senza cookie: vedi privacy.html) ---------------- */
+  // Conta solo le azioni che contano per un portfolio. Se lo script di Umami non c'è o è bloccato, non fa nulla.
+  function track(name, data) { try { if (window.umami) window.umami.track(name, data); } catch (_) {} }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href");
+    if (href.startsWith("mailto:")) track("Email click");
+    else if (href === "#contact" && a.classList.contains("cta")) track("Let's talk", { from: a.closest(".site-nav") ? "menu" : "page" });
+    else {
+      const net = (href.match(/(instagram|linkedin|youtube|vimeo)\.com/) || [])[1];
+      if (net) track("Social click", { network: net });
+    }
+  });
+  // fin dove arrivano i visitatori: ogni sezione si conta una volta per visita
+  if ("IntersectionObserver" in window) {
+    const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      seen.unobserve(entry.target);
+      track("Section reached", { section: entry.target.id });
+    }), { threshold: 0.25 });
+    ["work", "services", "process", "about", "clients", "contact"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) seen.observe(el);
+    });
+  }
+
   /* --- Pagina ferma sotto menu, player e visualizzatore foto --------------- */
   // ognuno chiede e rilascia il blocco per conto suo: la pagina torna a scorrere
   // solo quando nessuno dei tre è aperto
@@ -455,6 +482,7 @@
   function openPlayer(el) {
     const hash = el.dataset.hash ? `h=${el.dataset.hash}&` : "";
     const title = el.dataset.title;
+    track("Video opened", { video: title || "" });
     clearTimeout(modalTimer); // riaperto durante la chiusura: il nuovo video non va svuotato
     modalFrame.classList.toggle("is-vertical", !!el.closest(".slide__grid--v"));
     // la miniatura fa da sfondo al riquadro mentre il player si carica (continuità visiva)
@@ -518,6 +546,7 @@
     if (on) videos.forEach((_, other) => { if (other !== el) setSound(other, false); });
     setSound(el, on);
     if (on) videos.get(el)?.player.play().catch(() => {});
+    if (on) track("Video sound on", { video: el.dataset.title || "" });
   }
 
   // Comparsa morbida
@@ -948,6 +977,7 @@
   }
 
   function openLightbox(photos, i) {
+    track("Photo opened", { project: photos[i] ? photos[i].project : "" });
     lbPhotos = photos;
     lbFocus = document.activeElement;
     showPhoto(i);
@@ -1220,6 +1250,7 @@
           if (!res.success) throw new Error(res.message);
           // l'indirizzo in chiaro: il visitatore lo rilegge e, se è sbagliato, se ne accorge subito
           showDone(v("name"), v("email"));
+          track("Form sent");
           brief.reset();
           markEmpty();
           hint.textContent = "";
@@ -1305,6 +1336,7 @@
         if (b && b.getAttribute("aria-pressed") !== "true") {
           applyFilter(b.dataset.filter, true);
           history.replaceState(null, "", "#" + b.dataset.filter);
+          track("Category", { category: b.dataset.filter });
         }
       });
 
@@ -1340,6 +1372,7 @@
       const isCategory = (id) => data.categories.some((c) => c.id === id);
       // apre subito i lavori con una categoria (usato dal sottomenu del telefono, dentro lo stacco a nero)
       openCategory = (id) => {
+        track("Category", { category: id });
         applyFilter(id, false);
         history.replaceState(null, "", "#" + id);
         work.scrollIntoView({ behavior: "auto" });

@@ -59,7 +59,7 @@ Sostituire il sito attuale (index / work / about / contact separati) con **un'un
 ## Privacy (Svizzera / UE)
 - Embed Vimeo sempre con il parametro `dnt=1` (niente cookie di tracciamento Vimeo).
 - Font self-hosted nella repo (cartella `assets/fonts/`), non caricati da Google Fonts, così il browser del visitatore non contatta Google.
-- Nessun analytics e nessun cookie di terze parti, quindi niente banner cookie.
+- Statistiche solo con Umami Cloud (senza cookie, nessun IP salvato), quindi niente banner cookie. Gli eventi (click su email/social/Let's talk, video, categorie, foto, form, sezioni raggiunte) passano dalla funzione `track()` in `main.js`. Nessun altro analytics e nessun cookie di terze parti.
 - Aggiungere una pagina `privacy.html` semplice (in inglese) linkata nel footer; il testo lo fornisco io in `_brief/privacy.md`.
 - Nel footer: nome, città ed email di contatto.
 
