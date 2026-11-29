@@ -21,9 +21,15 @@
   // (rotazione del telefono), come le unità svh del CSS.
   const touchMQ = window.matchMedia("(hover: none)");
   let stableH = window.innerHeight, stableW = window.innerWidth;
+  // true quando il ridimensionamento è solo la barra degli indirizzi del telefono (cambia l'altezza)
+  let barOnlyResize = false;
   window.addEventListener("resize", () => {
-    if (!touchMQ.matches || window.innerWidth !== stableW) { stableH = window.innerHeight; stableW = window.innerWidth; }
+    barOnlyResize = touchMQ.matches && window.innerWidth === stableW;
+    if (!barOnlyResize) { stableH = window.innerHeight; stableW = window.innerWidth; }
   });
+  // ricalcoli delle misure: sul telefono solo quando cambia davvero lo schermo (rotazione), non a
+  // ogni comparsa della barra degli indirizzi mentre si scorre (ricalcolarli lì faceva scattare lo scroll)
+  const onResize = (fn) => window.addEventListener("resize", (e) => { if (!barOnlyResize) fn(e); });
   const viewH = () => touchMQ.matches ? stableH : window.innerHeight;
 
   /* --- Statistiche (Umami, senza cookie: vedi privacy.html) ---------------- */
@@ -106,7 +112,7 @@
   const footer = document.querySelector(".site-footer");
   const footerH = () => footer && document.documentElement.style.setProperty("--footer-h", footer.offsetHeight + "px");
   footerH();
-  window.addEventListener("resize", footerH);
+  onResize(footerH);
 
   /* --- "Let's talk" che chiama ------------------------------------------- */
   // dopo 40 secondi sul sito il pulsante del menu si illumina tre volte, una sola volta per visita;
@@ -645,8 +651,8 @@
       window.scrollTo({ top: target, behavior: "smooth" });
       setTimeout(() => { settling = false; }, 700);
     }
-    window.addEventListener("resize", layoutShowcase);
-    window.addEventListener("resize", () => requestAnimationFrame(measureNote));
+    onResize(layoutShowcase);
+    onResize(() => requestAnimationFrame(measureNote));
     desktopMQ.addEventListener("change", () => { layoutShowcase(); activeIndex = -1; setActive(0); updateFromScroll(); });
 
     // video in pausa quando lo showcase non è sullo schermo
@@ -849,7 +855,7 @@
     // e scheda e pallini finiscono dove finisce il video
     showcase.style.setProperty("--media-gap", Math.max(0, Math.round(showcase.offsetHeight - y - media.offsetHeight)) + "px");
   }
-  window.addEventListener("resize", measureNote);
+  onResize(measureNote);
 
   function applyFilter(cat, animate) {
     filterList.querySelectorAll(".filter").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === cat)));
@@ -1303,7 +1309,7 @@
         filterList.classList.toggle("is-cut-right", filterList.scrollLeft < max - 4);
       };
       filterList.addEventListener("scroll", fadeEdges, { passive: true });
-      window.addEventListener("resize", fadeEdges);
+      onResize(fadeEdges);
       fadeEdges();
       // telefono: finché non la si tocca, la barra scorre piano verso destra e poi torna indietro,
       // così si capisce che ci sono altre categorie. Si ferma per sempre al primo tocco.
@@ -1440,7 +1446,7 @@
     return { top: meet * (1 - (1 - t) * (1 - t)), bottom: Math.min(s, vh - meet), closed: t >= 1 };
   };
   pullHead();
-  window.addEventListener("resize", pullHead);
+  onResize(pullHead);
   if (document.fonts) document.fonts.ready.then(pullHead);
   simpleMQ.addEventListener("change", () => { pullHead(); openingReset = false; queueFrame(); });
   // toglie una volta tutti gli spostamenti, le dissolvenze e il taglio lasciati dal sipario
@@ -1514,7 +1520,7 @@
     work.style.setProperty("--work-h", work.offsetHeight + "px");
   };
   if ("ResizeObserver" in window) new ResizeObserver(pinWork).observe(work);
-  window.addEventListener("resize", pinWork);
+  onResize(pinWork);
   pinWork();
   if (act) {
     // quando il pannello copre tutto, i lavori sotto si nascondono e i video si fermano
@@ -1536,19 +1542,19 @@
     act.style.setProperty("--act-h", act.offsetHeight + "px");
   };
   if (act && "ResizeObserver" in window) new ResizeObserver(pinAct).observe(act);
-  window.addEventListener("resize", pinAct);
+  onResize(pinAct);
   pinAct();
   const sheet = document.querySelector(".about__sheet");
   const contact = document.getElementById("contact");
   const clientsBox = document.getElementById("clients");
   const pinClients = () => clientsBox && clientsBox.style.setProperty("--clients-h", clientsBox.offsetHeight + "px");
   if (clientsBox && "ResizeObserver" in window) new ResizeObserver(pinClients).observe(clientsBox);
-  window.addEventListener("resize", pinClients);
+  onResize(pinClients);
   pinClients();
   let sheetFade = 0;
   const measureFade = () => { if (sheet) sheetFade = parseFloat(getComputedStyle(sheet).paddingBottom) || 0; };
   measureFade();
-  window.addEventListener("resize", measureFade);
+  onResize(measureFade);
   if (act && about) {
     // taglio diagonale di un bordo che sale: ripido quando entra dal basso, dritto quando arriva in cima
     const slantFor = (top, vh) => {
@@ -1811,7 +1817,7 @@
     steps.forEach((el) => fillObserver.observe(el));
 
     if ("ResizeObserver" in window) new ResizeObserver(buildTrail).observe(route);
-    window.addEventListener("resize", buildTrail);
+    onResize(buildTrail);
     if (document.fonts) document.fonts.ready.then(buildTrail);
     buildTrail();
     onFrame(drawTrail);

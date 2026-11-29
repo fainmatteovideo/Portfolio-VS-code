@@ -1085,6 +1085,11 @@ h3 {
   z-index: 0;
 }
 .contact { z-index: 1; }
+/* telefono e tablet: niente aggancio (come lavori e How I work), i clienti scorrono via e Contatti
+   arriva subito sotto; il triangolo sopra il taglio mostra lo stesso sfondo nero della pagina */
+@media (max-width: 1023px), (hover: none) {
+  .clients { position: relative; top: auto; }
+}
 .clients__head { margin-bottom: clamp(1.75rem, 1rem + 3vw, 3.25rem); gap: 1rem; }
 /* paragrafo più grande, come le frasi introduttive: bilancia i loghi più grandi */
 .clients__text { max-width: 54ch; font-size: var(--fs-lead); line-height: 1.5; }
@@ -2884,6 +2889,9 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   }
   .site-nav,
   .filters { will-change: transform, translate; }
+  /* il sentiero di How I work si ridisegna a ogni passo dello scroll: senza l'ombra (un filtro su
+     un disegno alto quanto il pannello) costa molto meno, e sullo schermo piccolo non si nota */
+  .process__trail { filter: none; }
 }
 
 /* Menu del telefono: Work apre le categorie */
