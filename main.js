@@ -1591,7 +1591,7 @@
     });
   }
 
-  /* About, telefono: la storia ("My path") si apre e si chiude come una tendina */
+  /* About, telefono: la storia ("My story") si apre e si chiude come una tendina */
   const pathToggle = document.querySelector(".about__more");
   const pathBox = document.getElementById("about-path");
   if (pathToggle && pathBox) {
@@ -1599,7 +1599,7 @@
       const open = pathToggle.getAttribute("aria-expanded") !== "true";
       pathToggle.setAttribute("aria-expanded", String(open));
       pathBox.classList.toggle("is-open", open);
-      track("My path", { open: open ? "yes" : "no" });
+      track("My story", { open: open ? "yes" : "no" });
     });
     // a fine apertura la pagina è più lunga: le sezioni che si agganciano sotto ricalcolano le misure
     pathBox.addEventListener("transitionend", (e) => {
