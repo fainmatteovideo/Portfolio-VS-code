@@ -550,19 +550,19 @@
     },
     {
       "category": "social",
-      "vimeo": "1172557843",
+      "vimeo": "1172574784",
       "hash": "",
       "orientation": "vertical",
-      "label": "Card-colored",
-      "poster": "assets/reels/1172557843.webp"
+      "label": "Model final 422 HQ",
+      "poster": "assets/reels/1172574784.webp"
     },
     {
       "category": "social",
-      "vimeo": "1172581475",
+      "vimeo": "1196037864",
       "hash": "",
       "orientation": "vertical",
-      "label": "TABS MAIN scale",
-      "poster": "assets/reels/1172581475.webp"
+      "label": "REEL1-pubquiz (Moved to vertical grid)",
+      "poster": "assets/reels/1196037864.webp"
     },
     {
       "category": "social",
@@ -574,11 +574,11 @@
     },
     {
       "category": "social",
-      "vimeo": "1172563639",
+      "vimeo": "1196037590",
       "hash": "",
       "orientation": "vertical",
-      "label": "NET",
-      "poster": "assets/reels/1172563639.webp"
+      "label": "REEL3-bouldering",
+      "poster": "assets/reels/1196037590.webp"
     },
     {
       "category": "social",
@@ -598,11 +598,11 @@
     },
     {
       "category": "social",
-      "vimeo": "1172574784",
+      "vimeo": "1172557843",
       "hash": "",
       "orientation": "vertical",
-      "label": "Model final 422 HQ",
-      "poster": "assets/reels/1172574784.webp"
+      "label": "Card-colored",
+      "poster": "assets/reels/1172557843.webp"
     },
     {
       "category": "social",
@@ -622,19 +622,11 @@
     },
     {
       "category": "social",
-      "vimeo": "1196037590",
+      "vimeo": "1172581475",
       "hash": "",
       "orientation": "vertical",
-      "label": "REEL3-bouldering",
-      "poster": "assets/reels/1196037590.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1196037864",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "REEL1-pubquiz (Moved to vertical grid)",
-      "poster": "assets/reels/1196037864.webp"
+      "label": "TABS MAIN scale",
+      "poster": "assets/reels/1172581475.webp"
     }
   ],
   "photos": [
