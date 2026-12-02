@@ -411,8 +411,8 @@
     };
     const carouselSlide = ({ id: category, label }, v, h) => `<article class="slide slide--reels slide--carousel" data-category="${esc(category)}" data-group="Reels" data-name="Reels">
         ${v.length && h.length ? `<div class="reel-switch" role="group" aria-label="Reel format">
-          <button class="reel-switch__btn label" type="button" aria-pressed="true" aria-controls="reels-v" data-kind="v">Vertical</button>
-          <button class="reel-switch__btn label" type="button" aria-pressed="false" aria-controls="reels-h" data-kind="h">Horizontal</button>
+          <button class="reel-switch__btn" type="button" aria-pressed="true" aria-controls="reels-v" data-kind="v" aria-label="Vertical reels (9:16)">9:16</button>
+          <button class="reel-switch__btn" type="button" aria-pressed="false" aria-controls="reels-h" data-kind="h" aria-label="Horizontal reels (16:9)">16:9</button>
         </div>` : ""}
         ${v.length ? carousel(label, "Vertical reels", v, "v", true) : ""}
         ${h.length ? carousel(label, "Horizontal reels", h, "h", !v.length) : ""}
@@ -633,7 +633,7 @@
   // passaggio continuo. Si trascina con mouse o dito (con inerzia, si ferma dove lo si lascia),
   // si scorre con il trackpad; frecce e clic su un reel lo portano al centro con un movimento morbido.
   const carousels = new Map(); // elemento .reel-carousel -> stato
-  const LENS_MIN = 0.86;        // misura dei reel lontani dal centro (il centrale è 1)
+  const LENS_MIN = 0.8;         // misura dei reel lontani dal centro (il centrale è 1)
   const LENS_DIM = 0.42;        // velo scuro massimo sui reel lontani
   const DRIFT = 18;             // scorrimento automatico, px al secondo
   const bell = (t) => (t >= 1 ? 0 : (1 + Math.cos(Math.PI * t)) / 2);   // 1 al centro, 0 dal raggio in poi
@@ -670,8 +670,8 @@
     const maxH = st.el.querySelector(".reel-carousel__sizer").offsetHeight;
     st.gap = desk ? 22 : 12;
     st.cw = cw;
-    // computer: circa 5 verticali o 3 orizzontali nella fila; telefono: il centrale più largo
-    const fit = st.kind === "v" ? (desk ? cw / 5.4 - st.gap : cw * 0.5) : (desk ? cw / 3.15 - st.gap : cw * 0.72);
+    // computer: circa 5 verticali o 2 orizzontali e mezzo nella fila (i bordi sfumano); telefono: il centrale più largo
+    const fit = st.kind === "v" ? (desk ? cw / 5.4 - st.gap : cw * 0.5) : (desk ? cw / 2.6 - st.gap : cw * 0.76);
     st.w = Math.min(maxH * ar, fit);
     const h = st.w / ar;
     st.el.style.height = Math.round(h) + "px";
@@ -683,6 +683,9 @@
     st.tw = cw - 2 * Math.abs(st.shift);
     st.el.style.setProperty("--inset-l", Math.max(0, 2 * st.shift).toFixed(1) + "px");
     st.el.style.setProperty("--inset-r", Math.max(0, -2 * st.shift).toFixed(1) + "px");
+    // anche l'interruttore 9:16 / 16:9 sopra la fila si centra sulla pagina
+    const slide = st.el.closest(".slide");
+    if (slide) slide.style.setProperty("--rail-shift", st.shift.toFixed(1) + "px");
     renderCarousel(st);
   }
   // porta il punto "off" al centro con una frenata morbida
@@ -845,17 +848,6 @@
     });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeCarousels(); });
   }
-  // computer: l'interruttore sta accanto al titolo della categoria (riga del foglietto);
-  // telefono (dove il foglietto non c'è): sopra il carosello
-  function placeReelSwitch() {
-    const sw = document.querySelector(".reel-switch");
-    const note = showcase && showcase.querySelector(".showcase__note");
-    if (!sw || !note) return;
-    const home = document.querySelector(".slide--carousel");
-    const inNote = desktopMQ.matches && note.dataset.cat === (home && home.dataset.category);
-    if (inNote && sw.parentElement !== note) note.insertBefore(sw, note.querySelector(".showcase__note-text"));
-    if (!inNote && sw.parentElement !== home && home) home.prepend(sw);
-  }
   // l'altezza disponibile sul computer dipende dalla scena: si rimisura quando cambia
   const relayoutCarousels = () => carousels.forEach((st) => layoutCarousel(st));
 
@@ -908,7 +900,7 @@
     }
     onResize(layoutShowcase);
     onResize(() => requestAnimationFrame(measureNote));
-    desktopMQ.addEventListener("change", () => { placeReelSwitch(); layoutShowcase(); activeIndex = -1; setActive(0); updateFromScroll(); });
+    desktopMQ.addEventListener("change", () => { layoutShowcase(); activeIndex = -1; setActive(0); updateFromScroll(); });
 
     // video in pausa quando lo showcase non è sullo schermo
     new IntersectionObserver(([e]) => { showcaseInView = e.isIntersecting; syncPlayback(); }, { threshold: 0.2 }).observe(showcase);
@@ -1092,7 +1084,6 @@
       note.hidden = !category || !category.intro;
       note.dataset.cat = category ? category.id : "";
     });
-    placeReelSwitch();
     measureNote();
   }
   function measureNote() {
@@ -1681,9 +1672,10 @@
   const topBlock = [workHead, workHint, workFilters].filter(Boolean);
   let blockShift = 0;
   let filtersDocBottom = null;   // si ricalcola (null) quando cambia l'impaginazione
-  // telefono e tablet: niente sipario, l'apertura scorre via normalmente e i lavori arrivano sotto
-  // (il sipario, ricalcolato a ogni fotogramma sopra un video a tutto schermo, andava a scatti)
-  const simpleMQ = window.matchMedia("(max-width: 1023px), (hover: none)");
+  // niente sipario (telefono e computer): l'apertura scorre via normalmente e i lavori arrivano sotto
+  // (il sipario, ricalcolato a ogni fotogramma sopra un video a tutto schermo, andava a scatti e
+  // non era elegante). Il codice del sipario resta qui sotto, spento.
+  const simpleMQ = window.matchMedia("all");
   let openingReset = false;
   const pullHead = () => {
     filtersDocBottom = null;

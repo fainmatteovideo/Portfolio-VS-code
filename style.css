@@ -2596,35 +2596,38 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
    Il reel al centro è il più grande, quelli ai lati più piccoli e scuriti (--dim).
    Posizioni, misure e altezza arrivano da main.js; qui solo l'aspetto. */
 .slide--carousel { width: 100%; }
-/* interruttore Vertical / Horizontal: il formato scelto è giallo.
-   Computer: accanto al titolo della categoria; telefono: sopra il carosello */
+/* interruttore 9:16 / 16:9 subito sopra i reel, con lo stile dei filtri: il formato scelto ha
+   solo il bordino giallo e il testo chiaro */
 .reel-switch {
   display: flex;
   justify-content: center;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
+  gap: 6px;
+  margin-bottom: clamp(0.9rem, 0.5rem + 1vh, 1.4rem);
+  translate: var(--rail-shift, 0px) 0;
 }
-.showcase__note .reel-switch {
-  display: inline-flex;
-  vertical-align: middle;
-  margin: 0 0 0.85rem 0.6rem;   /* stesso margine sotto del titolo giallo: stanno sulla stessa riga */
+/* computer: interruttore e reel partono dall'alto (sotto la descrizione), così cambiando formato
+   l'interruttore non si sposta */
+@media (min-width: 1024px) {
+  .showcase__stage .slide--carousel { justify-content: flex-start; }
 }
-.showcase__note .showcase__note-label { vertical-align: middle; }
-.showcase__note .reel-switch__btn { padding-block: 0.62em 0.58em; }
 .reel-switch__btn {
-  padding: 0.65em 1.1em;
+  padding: 7px 14px;
   border: 1px solid var(--c-line-strong);
   color: var(--c-text-muted);
+  font-family: var(--f-sans);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+  transition: border-color 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
-.reel-switch__btn:hover { color: var(--c-text); border-color: var(--c-text-faint); }
+.reel-switch__btn:hover { color: var(--c-text); }
 .reel-switch__btn[aria-pressed="true"] {
-  background: var(--c-yellow);
-  border-color: var(--c-yellow);
-  color: var(--c-ink);
+  color: var(--c-text);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--c-yellow);
   cursor: default;
 }
+.reel-switch__btn:focus-visible { outline: 1px solid var(--c-text); outline-offset: 3px; }
 .reel-carousel {
   position: relative;
   width: 100%;
@@ -2724,7 +2727,7 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
 @media (min-width: 1024px) {
   /* sotto il foglietto della categoria: stessa altezza che aveva la griglia dei reel */
   /* tolti interruttore ed etichetta sotto il reel */
-  .reel-carousel__sizer { height: min(400px, calc(var(--stage-h, 760px) - 110px - var(--note-h, 0px) - 5.25rem - 2.4rem)); }
+  .reel-carousel__sizer { height: min(400px, calc(var(--stage-h, 760px) - 110px - var(--note-h, 0px) - 5.25rem - 2.4rem - 3rem)); }
   .reel-carousel__arrow svg { width: 38px; height: 38px; }
 }
 
@@ -3002,19 +3005,19 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
      tutto schermo); il velo scuro che la fa sfumare nello sfondo resta.
    - Menu e barra delle categorie: fondo pieno invece del vetro sfocato, che durante gli spostamenti
      va ricalcolato a ogni fotogramma e faceva scattare il movimento. */
+/* Apertura senza sipario (telefono e computer): scorre via come una sezione normale e i lavori
+   arrivano subito sotto; in fondo il video sfuma nel nero dei lavori, senza un bordo netto */
+.hero { position: relative; clip-path: none; }
+.hero__content { transform: none; opacity: 1; will-change: auto; }
+.hero__video::before { opacity: 0; }
+.hero {
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
+  mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
+}
+.hero__video { transform: none; }
+.hero__video iframe,
+.hero__poster { filter: none; }
 @media (max-width: 1023px), (hover: none) {
-  /* apertura senza sipario: scorre via come una sezione normale e i lavori arrivano subito sotto */
-  .hero { position: relative; clip-path: none; }
-  .hero__content { transform: none; opacity: 1; will-change: auto; }
-  .hero__video::before { opacity: 0; }
-  /* in fondo il video sfuma nel nero dei lavori, senza un bordo netto */
-  .hero {
-    -webkit-mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
-    mask-image: linear-gradient(to bottom, #000 68%, rgba(0, 0, 0, 0.75) 80%, rgba(0, 0, 0, 0.3) 91%, transparent);
-  }
-  .hero__video { transform: none; }
-  .hero__video iframe,
-  .hero__poster { filter: none; }
   .site-nav::before,
   .filters::before {
     -webkit-backdrop-filter: none;
