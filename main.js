@@ -379,7 +379,8 @@
       const title = (i) => `${label} reel ${i + 1} of ${n} (${kind === "h" ? "horizontal" : "vertical"})`;
       const many = kind === "h" ? n > 8 : n > 6;
       // orizzontali: fino a 6 per pagina, tre per riga sul computer (video più grandi)
-      const cols = kind === "h" ? [many ? 3 : 2, many ? 5 : n <= 6 ? 3 : 4] : [many ? 4 : 3, Math.max(5, per)];
+      // verticali: tutti in una pagina; se sono più di 6, due file sul computer
+      const cols = kind === "h" ? [many ? 3 : 2, many ? 5 : n <= 6 ? 3 : 4] : [3, many ? Math.ceil(n / 2) : Math.max(5, per)];
       return `<article class="slide slide--reels" data-category="${esc(category)}" data-group="${group}" data-name="${name}">
         <p class="slide__num label"></p>
         <div class="slide__grid slide__grid--${kind}" style="--cm:${cols[0]};--cd:${cols[1]};--rd:${Math.ceil(n / cols[1])}">
@@ -387,8 +388,8 @@
         </div>
       </article>`;
     };
-    // al massimo 8 reel per pagina, divisi in parti uguali: video più grandi
-    // (Social: 12 orizzontali = 6 + 6, 11 verticali = 6 + 5, quattro pagine in tutto)
+    // orizzontali: al massimo 8 per pagina, divisi in parti uguali (video più grandi);
+    // verticali: sempre una pagina sola (Social: 11 verticali, poi 12 orizzontali = 6 + 6)
     const pages = (items) => {
       const n = Math.ceil(items.length / 8);
       const size = Math.ceil(items.length / n);
@@ -397,12 +398,12 @@
     return categories.map((category) => {
       const of = (o) => reels.filter((r) => r.category === category.id && r.orientation === o);
       const h = pages(of("horizontal"));
-      const v = pages(of("vertical"));
+      const v = of("vertical").length ? [of("vertical")] : [];
       const hs = h.map((p, i) => slide(category, "16:9", `Horizontal reels${h.length > 1 ? " " + (i + 1) : ""}`, p, "h"));
       const vs = v.map((p, i) => slide(category, "9:16", `Vertical reels${v.length > 1 ? " " + (i + 1) : ""}`, p, "v", Math.max(...v.map((x) => x.length))));
-      // più pagine per formato (Social): si alternano, verticali per primi (9:16, 16:9, 9:16, 16:9);
+      // più pagine di orizzontali (Social): prima i verticali, poi gli orizzontali (9:16, 16:9, 16:9);
       // altrimenti prima gli orizzontali e poi i verticali
-      if (hs.length > 1 && vs.length > 1) {
+      if (hs.length > 1) {
         return Array.from({ length: Math.max(hs.length, vs.length) }, (_, i) => (vs[i] || "") + (hs[i] || "")).join("");
       }
       return hs.join("") + vs.join("");

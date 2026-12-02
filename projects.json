@@ -558,11 +558,27 @@
     },
     {
       "category": "social",
+      "vimeo": "1252054951",
+      "hash": "",
+      "orientation": "vertical",
+      "label": "expat friday",
+      "poster": "assets/reels/1252054951.webp"
+    },
+    {
+      "category": "social",
       "vimeo": "1196037864",
       "hash": "",
       "orientation": "vertical",
       "label": "REEL1-pubquiz (Moved to vertical grid)",
       "poster": "assets/reels/1196037864.webp"
+    },
+    {
+      "category": "social",
+      "vimeo": "1252054950",
+      "hash": "",
+      "orientation": "vertical",
+      "label": "yoga 1",
+      "poster": "assets/reels/1252054950.webp"
     },
     {
       "category": "social",
@@ -582,6 +598,14 @@
     },
     {
       "category": "social",
+      "vimeo": "1252054954",
+      "hash": "",
+      "orientation": "vertical",
+      "label": "silent boat party",
+      "poster": "assets/reels/1252054954.webp"
+    },
+    {
+      "category": "social",
       "vimeo": "1196095624",
       "hash": "ea998b76e0",
       "orientation": "vertical",
@@ -598,14 +622,6 @@
     },
     {
       "category": "social",
-      "vimeo": "1172557843",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "Card-colored",
-      "poster": "assets/reels/1172557843.webp"
-    },
-    {
-      "category": "social",
       "vimeo": "1173050896",
       "hash": "",
       "orientation": "vertical",
@@ -619,14 +635,6 @@
       "orientation": "vertical",
       "label": "REEL2- bouldering",
       "poster": "assets/reels/1196037591.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1172581475",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "TABS MAIN scale",
-      "poster": "assets/reels/1172581475.webp"
     }
   ],
   "photos": [
