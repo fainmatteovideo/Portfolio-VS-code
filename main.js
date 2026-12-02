@@ -372,12 +372,14 @@
   // Reel come slide dello showcase (dopo i progetti della stessa categoria): una pagina con
   // tutti gli orizzontali e una con tutti i verticali. Colonne e file dipendono da quanti sono.
   function reelSlidesHTML(reels, categories) {
-    const slide = ({ id: category, label }, group, name, items, kind) => {
+    // per: video della pagina più piena del gruppo, così le pagine dello stesso formato hanno video della stessa misura
+    const slide = ({ id: category, label }, group, name, items, kind, per = items.length) => {
       const n = items.length;
       // nome letto dagli screen reader: "label" in projects.json è solo il nome interno del file
       const title = (i) => `${label} reel ${i + 1} of ${n} (${kind === "h" ? "horizontal" : "vertical"})`;
       const many = kind === "h" ? n > 8 : n > 6;
-      const cols = kind === "h" ? [many ? 3 : 2, many ? 5 : 4] : [many ? 4 : 3, Math.max(5, n)];
+      // orizzontali: fino a 6 per pagina, tre per riga sul computer (video più grandi)
+      const cols = kind === "h" ? [many ? 3 : 2, many ? 5 : n <= 6 ? 3 : 4] : [many ? 4 : 3, Math.max(5, per)];
       return `<article class="slide slide--reels" data-category="${esc(category)}" data-group="${group}" data-name="${name}">
         <p class="slide__num label"></p>
         <div class="slide__grid slide__grid--${kind}" style="--cm:${cols[0]};--cd:${cols[1]};--rd:${Math.ceil(n / cols[1])}">
@@ -386,7 +388,7 @@
       </article>`;
     };
     // al massimo 8 reel per pagina, divisi in parti uguali: video più grandi
-    // (Social: 15 orizzontali = 8 + 7, 14 verticali = 7 + 7, quattro pagine in tutto)
+    // (Social: 12 orizzontali = 6 + 6, 11 verticali = 6 + 5, quattro pagine in tutto)
     const pages = (items) => {
       const n = Math.ceil(items.length / 8);
       const size = Math.ceil(items.length / n);
@@ -397,7 +399,7 @@
       const h = pages(of("horizontal"));
       const v = pages(of("vertical"));
       return h.map((p, i) => slide(category, "16:9", `Horizontal reels${h.length > 1 ? " " + (i + 1) : ""}`, p, "h")).join("") +
-        v.map((p, i) => slide(category, "9:16", `Vertical reels${v.length > 1 ? " " + (i + 1) : ""}`, p, "v")).join("");
+        v.map((p, i) => slide(category, "9:16", `Vertical reels${v.length > 1 ? " " + (i + 1) : ""}`, p, "v", Math.max(...v.map((x) => x.length)))).join("");
     }).join("");
   }
 

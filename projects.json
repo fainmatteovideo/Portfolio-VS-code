@@ -494,14 +494,6 @@
     },
     {
       "category": "social",
-      "vimeo": "1172581759",
-      "hash": "",
-      "orientation": "horizontal",
-      "label": "quick photo view finder",
-      "poster": "assets/reels/1172581759.webp"
-    },
-    {
-      "category": "social",
       "vimeo": "1172582337",
       "hash": "",
       "orientation": "horizontal",
@@ -510,27 +502,11 @@
     },
     {
       "category": "social",
-      "vimeo": "1172602052",
-      "hash": "",
-      "orientation": "horizontal",
-      "label": "grado",
-      "poster": "assets/reels/1172602052.webp"
-    },
-    {
-      "category": "social",
       "vimeo": "1173049098",
       "hash": "",
       "orientation": "horizontal",
       "label": "fulmi 4",
       "poster": "assets/reels/1173049098.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1173049067",
-      "hash": "",
-      "orientation": "horizontal",
-      "label": "fulmi 3",
-      "poster": "assets/reels/1173049067.webp"
     },
     {
       "category": "social",
@@ -571,14 +547,6 @@
       "orientation": "horizontal",
       "label": "sopravvivo stanza piccola",
       "poster": "assets/reels/1196609442.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1172330198",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "Cubo 3D",
-      "poster": "assets/reels/1172330198.webp"
     },
     {
       "category": "social",
@@ -638,14 +606,6 @@
     },
     {
       "category": "social",
-      "vimeo": "1172573930",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "ydraland",
-      "poster": "assets/reels/1172573930.webp"
-    },
-    {
-      "category": "social",
       "vimeo": "1173050896",
       "hash": "",
       "orientation": "vertical",
@@ -659,14 +619,6 @@
       "orientation": "vertical",
       "label": "REEL2- bouldering",
       "poster": "assets/reels/1196037591.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1196037592",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "REEL1-bouldering",
-      "poster": "assets/reels/1196037592.webp"
     },
     {
       "category": "social",
