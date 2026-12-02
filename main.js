@@ -398,8 +398,14 @@
       const of = (o) => reels.filter((r) => r.category === category.id && r.orientation === o);
       const h = pages(of("horizontal"));
       const v = pages(of("vertical"));
-      return h.map((p, i) => slide(category, "16:9", `Horizontal reels${h.length > 1 ? " " + (i + 1) : ""}`, p, "h")).join("") +
-        v.map((p, i) => slide(category, "9:16", `Vertical reels${v.length > 1 ? " " + (i + 1) : ""}`, p, "v", Math.max(...v.map((x) => x.length)))).join("");
+      const hs = h.map((p, i) => slide(category, "16:9", `Horizontal reels${h.length > 1 ? " " + (i + 1) : ""}`, p, "h"));
+      const vs = v.map((p, i) => slide(category, "9:16", `Vertical reels${v.length > 1 ? " " + (i + 1) : ""}`, p, "v", Math.max(...v.map((x) => x.length))));
+      // più pagine per formato (Social): si alternano, verticali per primi (9:16, 16:9, 9:16, 16:9);
+      // altrimenti prima gli orizzontali e poi i verticali
+      if (hs.length > 1 && vs.length > 1) {
+        return Array.from({ length: Math.max(hs.length, vs.length) }, (_, i) => (vs[i] || "") + (hs[i] || "")).join("");
+      }
+      return hs.join("") + vs.join("");
     }).join("");
   }
 
