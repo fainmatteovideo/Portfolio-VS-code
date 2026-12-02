@@ -628,14 +628,13 @@
   let stageTop = 0, stageH = 0;
 
   /* --- Social: caroselli infiniti di reel ---------------------------------- */
-  // Una fila continua di reel tutti uguali che scorre piano da sola, senza posizioni fisse.
+  // Una fila continua di reel tutti uguali, senza posizioni fisse (non scorre da sola).
   // Il centro fa da lente: più un reel si avvicina al centro, più è grande e luminoso, con un
   // passaggio continuo. Si trascina con mouse o dito (con inerzia, si ferma dove lo si lascia),
   // si scorre con il trackpad; frecce e clic su un reel lo portano al centro con un movimento morbido.
   const carousels = new Map(); // elemento .reel-carousel -> stato
   const LENS_MIN = 0.8;         // misura dei reel lontani dal centro (il centrale è 1)
   const LENS_DIM = 0.42;        // velo scuro massimo sui reel lontani
-  const DRIFT = 18;             // scorrimento automatico, px al secondo
   const bell = (t) => (t >= 1 ? 0 : (1 + Math.cos(Math.PI * t)) / 2);   // 1 al centro, 0 dal raggio in poi
   function renderCarousel(st) {
     const span = st.w + st.gap;
@@ -692,10 +691,10 @@
   function glideCarousel(st, to) {
     st.vel = 0;
     st.tween = { from: st.off, to, t0: performance.now(), dur: Math.min(900, 520 + Math.abs(to - st.off) * 0.25) };
-    st.idleUntil = performance.now() + 2600;
     wakeCarousels();
   }
-  // un solo ciclo per i caroselli che si vedono: scorrimento automatico, inerzia, movimenti morbidi
+  // un solo ciclo per i caroselli in movimento (trascinamento, inerzia, movimenti morbidi);
+  // da fermi non gira
   let carouselLoop = 0;
   const carouselActive = (st) => !st.el.hidden && st.el.closest(".slide.is-active") && showcaseInView && !workCovered && modal.hidden && !document.hidden;
   function wakeCarousels() {
@@ -704,11 +703,10 @@
     const tick = (now) => {
       const dt = Math.min(50, now - last);
       last = now;
-      let any = false;
+      let moving = false;
       carousels.forEach((st) => {
         if (!carouselActive(st)) return;
-        any = true;
-        if (st.drag) return;   // durante il trascinamento comanda il dito (pointermove)
+        if (st.drag) { moving = true; return; }   // durante il trascinamento comanda il dito (pointermove)
         if (st.tween) {
           const t = Math.min(1, (now - st.tween.t0) / st.tween.dur);
           st.off = st.tween.from + (st.tween.to - st.tween.from) * (1 - Math.pow(1 - t, 3));
@@ -716,14 +714,14 @@
         } else if (Math.abs(st.vel) > 0.02) {
           st.off += st.vel * dt;
           st.vel *= Math.pow(0.94, dt / 16.7);
-        } else if (!st.hover && now > st.idleUntil && !st.el.querySelector(".video.is-unmuted")) {
-          st.off += (DRIFT * dt) / 1000;
-        } else return;
+        } else return;   // fermo
+        moving = true;
         renderCarousel(st);
       });
-      // quali reel suonano: qualche volta al secondo, non a ogni fotogramma
+      // quali reel suonano: qualche volta al secondo durante il movimento, e una volta alla fine
+      if (!moving) { carouselLoop = 0; syncPlayback(); return; }
       if (now - lastSync > 400) { lastSync = now; syncPlayback(); }
-      carouselLoop = any ? requestAnimationFrame(tick) : 0;
+      carouselLoop = requestAnimationFrame(tick);
     };
     carouselLoop = requestAnimationFrame(tick);
   }
@@ -743,7 +741,7 @@
     root.querySelectorAll(".reel-carousel").forEach((el) => {
       const items = [...el.querySelectorAll(".reel-carousel__item")];
       const st = { el, kind: el.dataset.kind, items, n: items.length, off: 0, vel: 0, w: 0, gap: 12, cw: 0, tw: 0, shift: 0,
-        tween: null, drag: null, hover: false, idleUntil: 0, cache: items.map(() => ({})) };
+        tween: null, drag: null, cache: items.map(() => ({})) };
       carousels.set(el, st);
       const span = () => st.w + st.gap;
       // frecce: un reel avanti o indietro (dal punto in cui si sta già andando)
@@ -754,9 +752,6 @@
         if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
         if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
       });
-      // col mouse sopra la fila si ferma (per scegliere con calma)
-      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") st.hover = true; });
-      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { st.hover = false; st.idleUntil = performance.now() + 800; } });
       // trascinamento: la fila segue il dito; al rilascio continua con l'inerzia e rallenta da sola.
       // touch-action: pan-y (CSS) lascia alla pagina lo scroll verticale.
       let dragged = false;
@@ -791,7 +786,6 @@
         if (d.moved) {
           // fermo prima di lasciare: niente slancio
           st.vel = performance.now() - d.lastT > 90 ? 0 : Math.max(-4, Math.min(4, d.v));
-          st.idleUntil = performance.now() + 2600;
           setTimeout(() => { dragged = false; }, 0);
         }
       };
@@ -813,8 +807,9 @@
         st.tween = null;
         st.vel = 0;
         st.off += e.deltaX;
-        st.idleUntil = performance.now() + 2000;
         renderCarousel(st);
+        clearTimeout(st.wheelTimer);
+        st.wheelTimer = setTimeout(syncPlayback, 180);
       }, { passive: false });
       // misure: quando cambia la larghezza (categoria mostrata, rotazione, finestra)
       let lastW = 0;
@@ -846,7 +841,6 @@
         track("Reel format", { format: btn.dataset.kind === "h" ? "horizontal" : "vertical" });
       });
     });
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeCarousels(); });
   }
   // l'altezza disponibile sul computer dipende dalla scena: si rimisura quando cambia
   const relayoutCarousels = () => carousels.forEach((st) => layoutCarousel(st));
@@ -1017,7 +1011,6 @@
   // troppo su rete mobile e batteria); il tocco apre il video completo.
   const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
   function syncPlayback() {
-    if (carousels.size) wakeCarousels();
     items.forEach((p, j) => p.querySelectorAll(".video").forEach((v) => {
       const inCarousel = carouselShows(v);
       const play = j === activeIndex && showcaseInView && !workCovered && modal.hidden && inCarousel !== false;
