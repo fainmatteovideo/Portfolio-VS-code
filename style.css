@@ -2528,7 +2528,7 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   .showcase.is-reels .showcase__note {
     left: 50%;
     top: calc(var(--slide-pad) + 4rem);
-    width: min(64ch, 70%);
+    width: min(1040px, 86%);   /* descrizione su due righe: più spazio in altezza per i reel */
     transform: translateX(-50%);
     text-align: center;
   }

@@ -674,6 +674,9 @@
     st.w = Math.min(maxH * ar, fit);
     const h = st.w / ar;
     st.el.style.height = Math.round(h) + "px";
+    // computer: gli orizzontali stanno a metà dell'altezza dei verticali (non attaccati in alto)
+    const vH = Math.min(maxH, (cw / 5.4 - st.gap) / (9 / 16));
+    st.el.style.marginTop = desk && st.kind === "h" ? Math.max(0, Math.round((vH - h) / 2)) + "px" : "";
     st.items.forEach((item) => { item.style.width = st.w + "px"; item.style.height = h + "px"; });
     // il centro della fila è il centro della pagina, come il titolo sopra (sul computer lo stage è
     // spostato a destra dalla colonna dei pallini): la fila e le frecce si restringono da un lato
@@ -1589,7 +1592,14 @@
       filterList.addEventListener("click", (e) => {
         const b = e.target.closest(".filter");
         if (b && b.getAttribute("aria-pressed") !== "true") {
-          applyFilter(b.dataset.filter, true);
+          // già scesi nei lavori (o oltre): si torna al loro inizio con uno stacco a nero
+          // (posizione vera nella pagina: la sezione dei lavori può essere agganciata, la scena che la
+          // contiene no)
+          const sceneTop = work.parentElement.getBoundingClientRect().top + window.scrollY;
+          const start = sceneTop + (list.getBoundingClientRect().top - work.getBoundingClientRect().top) - nav.offsetHeight - filtersBox.offsetHeight;
+          if (window.scrollY > start + 40) {
+            dipThen(() => { applyFilter(b.dataset.filter, false); window.scrollTo(0, start); });
+          } else applyFilter(b.dataset.filter, true);
           history.replaceState(null, "", "#" + b.dataset.filter);
           track("Category", { category: b.dataset.filter });
         }
@@ -1597,21 +1607,15 @@
 
       // la barra si ferma sotto il menu: compare il fondo sfocato
       const filtersBox = document.getElementById("filters");
-      // alla fine dei lavori la barra si dissolve: inizia quando ciò che segue l'ultimo video
-      // ("Also worked with" o "Let's talk") entra dal basso ed è sparita prima che i lavori si
-      // fermino (lì "Let's talk" resta a circa tre quarti dello schermo)
-      const cta = document.querySelector(".work__cta");
-      const also = document.getElementById("work-also");
       if (filtersBox) onFrame(() => {
         const stuck = filtersBox.getBoundingClientRect().top <= nav.offsetHeight + 1;
         filtersBox.classList.toggle("is-stuck", stuck);
         work.classList.toggle("has-stuck-filters", stuck);
-        const end = also && !also.hidden ? also : cta;
-        if (!end) return;
-        const vh = viewH();
-        const top = end.getBoundingClientRect().top;
-        // la barra sale via quando ciò che segue l'ultimo video è entrato di un buon tratto
-        filtersBox.classList.toggle("is-leaving", top < vh * 0.92);
+        // la barra resta (sopra il pannello di What I do che sale) finché il pannello non la raggiunge:
+        // solo allora sale via. Soglia fissa (menu + barra), così non va avanti e indietro.
+        const panel = document.getElementById("act");
+        if (!panel) return;
+        filtersBox.classList.toggle("is-leaving", panel.getBoundingClientRect().top <= nav.offsetHeight + filtersBox.offsetHeight);
       });
 
       list.innerHTML = `<div class="showcase">

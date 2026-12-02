@@ -467,7 +467,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "zz final + intro",
-      "tag": "Basketball",
+      "tag": "Basketball Tournament",
       "poster": "assets/reels/1173056193.webp"
     },
     {
@@ -485,7 +485,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "ZVV final",
-      "tag": "Personal",
+      "tag": "Creative",
       "poster": "assets/reels/1171973313.webp"
     },
     {
@@ -494,7 +494,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "amden FINAL",
-      "tag": "Personal",
+      "tag": "Creative",
       "poster": "assets/reels/1172567349.webp"
     },
     {
@@ -512,7 +512,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "Urban Rhythm",
-      "tag": "Personal",
+      "tag": "Creative",
       "poster": "assets/reels/1172300494.webp"
     },
     {
@@ -539,7 +539,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "speed friending 3",
-      "tag": "Event night",
+      "tag": "Speed Friending",
       "poster": "assets/reels/1196037987.webp"
     },
     {
@@ -548,7 +548,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "speed friending 2",
-      "tag": "Event night",
+      "tag": "Speed Friending",
       "poster": "assets/reels/1196037935.webp"
     },
     {
@@ -575,7 +575,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "expat friday",
-      "tag": "Event night",
+      "tag": "Party Event",
       "poster": "assets/reels/1252054951.webp"
     },
     {
@@ -584,7 +584,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "REEL1-pubquiz (Moved to vertical grid)",
-      "tag": "Event night",
+      "tag": "Pub Event",
       "poster": "assets/reels/1196037864.webp"
     },
     {
@@ -602,7 +602,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "Tomo",
-      "tag": "Personal",
+      "tag": "Creative",
       "poster": "assets/reels/1172331391.webp"
     },
     {
@@ -620,7 +620,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "silent boat party",
-      "tag": "Event night",
+      "tag": "Party Night",
       "poster": "assets/reels/1252054954.webp"
     },
     {
@@ -638,17 +638,8 @@
       "hash": "",
       "orientation": "vertical",
       "label": "ZZ 2025 (song 1)",
-      "tag": "Basketball",
+      "tag": "Basketball Tournament",
       "poster": "assets/reels/1171988923.webp"
-    },
-    {
-      "category": "social",
-      "vimeo": "1173050896",
-      "hash": "",
-      "orientation": "vertical",
-      "label": "music text AE",
-      "tag": "Music",
-      "poster": "assets/reels/1173050896.webp"
     },
     {
       "category": "social",
