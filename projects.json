@@ -156,37 +156,6 @@
       "thumbnail": "assets/posters/raiffeisen-bank.webp"
     },
     {
-      "id": "security-cafe",
-      "title": "Security - Cafe",
-      "subtitle": "UI design, texture and animation",
-      "category": "commercial",
-      "vimeo": "1172299160",
-      "crop": [
-        0.0857,
-        0.0481
-      ],
-      "credits": [
-        "Client: Swisscom",
-        "Production: Stories AG",
-        "Director: Samuel Morris",
-        "DOP: Léo Schrepel",
-        "Producer: Vera Matta, Meret Früh",
-        "Agency: Mona & Mateo",
-        "Motion Graphics: Matteo Fain"
-      ],
-      "logos": [
-        {
-          "src": "assets/logos/swisscom.webp",
-          "alt": "Swisscom"
-        },
-        {
-          "src": "assets/logos/stories.webp",
-          "alt": "Stories"
-        }
-      ],
-      "thumbnail": "assets/posters/security-cafe.webp"
-    },
-    {
       "id": "gs1-logistic",
       "title": "GS1 Logistic",
       "subtitle": "",
