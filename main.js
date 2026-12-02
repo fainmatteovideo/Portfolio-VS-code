@@ -676,12 +676,15 @@
     const desk = desktopMQ.matches;
     const maxH = st.el.querySelector(".reel-carousel__sizer").offsetHeight;
     st.gap = desk ? 18 : 12;
-    // computer: i verticali stanno tutti e 5 nella larghezza; gli orizzontali hanno il centrale grande
+    // computer: i verticali stanno tutti e 5 nella larghezza, gli orizzontali tutti e 3
     const fit = st.kind === "v"
       ? (desk ? (cw - 4 * st.gap) / (1 + 2 * scales[1] + 2 * scales[2]) : cw * 0.52)
-      : (desk ? cw * 0.56 : cw * 0.8);
+      // orizzontali, computer: il centrale e i due laterali interi, con lo spazio per le frecce ai lati
+      : (desk ? (cw - 2 * st.gap - 2 * 56) / (1 + 2 * scales[1]) : cw * 0.8);
     st.w = Math.min(maxH * ar, fit);
-    st.el.style.height = Math.round(st.w / ar) + "px";
+    // computer: i due formati occupano la stessa altezza (l'interruttore sopra non si sposta);
+    // telefono: alto quanto il reel
+    st.el.style.height = Math.round(desk ? Math.max(maxH, st.w / ar) : st.w / ar) + "px";
     st.items.forEach((item) => { item.style.width = st.w + "px"; item.style.height = st.w / ar + "px"; });
     renderCarousel(st);
   }
