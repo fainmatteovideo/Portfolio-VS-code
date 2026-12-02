@@ -402,7 +402,9 @@
       const title = (i) => `${label} reel ${i + 1} of ${n} (${kind === "h" ? "horizontal" : "vertical"})`;
       return `<div class="reel-carousel reel-carousel--${kind}" id="reels-${kind}" data-kind="${kind}" role="group" aria-roledescription="carousel" aria-label="${esc(name)}"${shown ? "" : " hidden"}>
           <span class="reel-carousel__sizer" aria-hidden="true"></span>
+          <div class="reel-carousel__track">
           ${items.map((r, i) => `<div class="reel-carousel__item">${videoHTML(r.vimeo, r.hash, title(i), r.poster)}${r.tag ? `<p class="reel-carousel__tag label">${esc(r.tag)}</p>` : ""}</div>`).join("")}
+          </div>
           <button class="reel-carousel__arrow reel-carousel__arrow--prev" type="button" aria-label="Previous reel">${ARROW("M15 5l-7 7 7 7")}</button>
           <button class="reel-carousel__arrow reel-carousel__arrow--next" type="button" aria-label="Next reel">${ARROW("M9 5l7 7-7 7")}</button>
         </div>`;
@@ -626,187 +628,190 @@
   let stageTop = 0, stageH = 0;
 
   /* --- Social: caroselli infiniti di reel ---------------------------------- */
-  // Il reel al centro è il più grande; quelli ai lati sempre più piccoli e un po' scuri (effetto lente).
-  // Niente copie: ogni reel si mette alla sua distanza "avvolta" dal centro, così il giro non finisce.
-  // Verticali: 5 visibili; orizzontali: il centrale e i due laterali, tagliati ai bordi.
+  // Una fila continua di reel tutti uguali che scorre piano da sola, senza posizioni fisse.
+  // Il centro fa da lente: più un reel si avvicina al centro, più è grande e luminoso, con un
+  // passaggio continuo. Si trascina con mouse o dito (con inerzia, si ferma dove lo si lascia),
+  // si scorre con il trackpad; frecce e clic su un reel lo portano al centro con un movimento morbido.
   const carousels = new Map(); // elemento .reel-carousel -> stato
-  // differenze di misura leggere: il centrale spicca senza che i laterali sembrino miniature
-  const CAROUSEL = {
-    v: { scales: [1, 0.88, 0.77, 0.68], show: 2, ar: 9 / 16 },
-    h: { scales: [1, 0.86, 0.75, 0.66], show: 1, ar: 16 / 9 },
-  };
-  const wrapD = (d, n) => ((((d + n / 2) % n) + n) % n) - n / 2;   // distanza dal centro in [-n/2, n/2)
-  const lerpAt = (arr, a) => {
-    const k = Math.min(arr.length - 2, Math.floor(a));
-    return arr[k] + (arr[k + 1] - arr[k]) * Math.min(1, a - k);
-  };
-  function carouselOffset(st, a) {
-    // distanza in px dal centro per una distanza "a" (in reel): metà del reel, spazio, metà del successivo…
-    const { scales } = CAROUSEL[st.kind];
-    const x = [0];
-    for (let k = 1; k < scales.length; k++) x.push(x[k - 1] + st.w * (scales[k - 1] + scales[k]) / 2 + st.gap);
-    return lerpAt(x, a);
-  }
-  // a ogni fotogramma si scrive solo quello che cambia; i reel fuori vista non si toccano
+  const LENS_MIN = 0.86;        // misura dei reel lontani dal centro (il centrale è 1)
+  const LENS_DIM = 0.42;        // velo scuro massimo sui reel lontani
+  const DRIFT = 18;             // scorrimento automatico, px al secondo
+  const bell = (t) => (t >= 1 ? 0 : (1 + Math.cos(Math.PI * t)) / 2);   // 1 al centro, 0 dal raggio in poi
   function renderCarousel(st) {
-    const { scales, show } = CAROUSEL[st.kind];
+    const span = st.w + st.gap;
+    const L = span * st.n;
+    const R = span * 1.7;                  // raggio della lente
+    const edge = st.tw / 2 + st.w;         // oltre: fuori vista, non si tocca
     st.items.forEach((item, i) => {
-      const d = wrapD(i - st.pos, st.n);
-      const a = Math.abs(d);
-      const op = Math.max(0, Math.min(1, show + 1 - a));
-      const prev = st.cache[i];
-      if (op === 0) {
-        if (prev.op !== 0) { item.style.visibility = "hidden"; item.style.opacity = "0"; prev.op = 0; }
-        return;
-      }
-      if (prev.op === 0) item.style.visibility = "";
-      item.style.transform = `translate3d(calc(-50% + ${(Math.sign(d) * carouselOffset(st, a)).toFixed(1)}px), -50%, 0) scale(${lerpAt(scales, a).toFixed(4)})`;
-      const o = op.toFixed(2);
-      if (prev.op !== o) { item.style.opacity = o; prev.op = o; }
-      const z = String(100 - Math.round(a * 10));
-      if (prev.z !== z) { item.style.zIndex = z; prev.z = z; }
-      const dim = Math.min(0.45, a * 0.2).toFixed(2);
-      if (prev.dim !== dim) { item.style.setProperty("--dim", dim); prev.dim = dim; }
+      let x = (((i * span - st.off) % L) + L) % L;
+      if (x > L / 2) x -= L;               // distanza dal centro, in px
+      const c = st.cache[i];
+      c.x = x;
+      const out = Math.abs(x) > edge;
+      if (out) { if (c.on !== false) { item.style.visibility = "hidden"; c.on = false; } return; }
+      if (c.on !== true) { item.style.visibility = ""; c.on = true; }
+      const b = bell(Math.abs(x) / R);
+      item.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), 0, 0) scale(${(LENS_MIN + (1 - LENS_MIN) * b).toFixed(4)})`;
+      const dim = ((1 - b) * LENS_DIM).toFixed(2);
+      if (c.dim !== dim) { item.style.setProperty("--dim", dim); c.dim = dim; }
+      const lens = (b * b).toFixed(2);
+      if (c.lens !== lens) { item.style.setProperty("--lens", lens); c.lens = lens; }
+      const z = String(Math.round(b * 50));
+      if (c.z !== z) { item.style.zIndex = z; c.z = z; }
+      const center = Math.abs(x) < st.w * 0.3;
+      if (c.center !== center) { item.classList.toggle("is-center", center); c.center = center; }
     });
   }
   function layoutCarousel(st) {
     const cw = st.el.clientWidth;
     if (!cw) return;
-    const { scales, ar } = CAROUSEL[st.kind];
     const desk = desktopMQ.matches;
+    const ar = st.kind === "v" ? 9 / 16 : 16 / 9;
     const maxH = st.el.querySelector(".reel-carousel__sizer").offsetHeight;
-    st.gap = desk ? 18 : 12;
-    // computer: i verticali stanno tutti e 5 nella larghezza, gli orizzontali tutti e 3
-    const fit = st.kind === "v"
-      ? (desk ? (cw - 4 * st.gap) / (1 + 2 * scales[1] + 2 * scales[2]) : cw * 0.52)
-      // orizzontali, computer: il centrale e i due laterali interi, con lo spazio per le frecce ai lati
-      : (desk ? (cw - 2 * st.gap - 2 * 56) / (1 + 2 * scales[1]) : cw * 0.8);
+    st.gap = desk ? 22 : 12;
+    st.cw = cw;
+    // computer: circa 5 verticali o 3 orizzontali nella fila; telefono: il centrale più largo
+    const fit = st.kind === "v" ? (desk ? cw / 5.4 - st.gap : cw * 0.5) : (desk ? cw / 3.15 - st.gap : cw * 0.72);
     st.w = Math.min(maxH * ar, fit);
-    // computer: i due formati occupano la stessa altezza (l'interruttore sopra non si sposta);
-    // telefono: alto quanto il reel
-    st.el.style.height = Math.round(desk ? Math.max(maxH, st.w / ar) : st.w / ar) + "px";
-    st.items.forEach((item) => { item.style.width = st.w + "px"; item.style.height = st.w / ar + "px"; });
+    const h = st.w / ar;
+    st.el.style.height = Math.round(h) + "px";
+    st.items.forEach((item) => { item.style.width = st.w + "px"; item.style.height = h + "px"; });
+    // il centro della fila è il centro della pagina, come il titolo sopra (sul computer lo stage è
+    // spostato a destra dalla colonna dei pallini): la fila e le frecce si restringono da un lato
+    const r = st.el.getBoundingClientRect();
+    st.shift = desk ? document.documentElement.clientWidth / 2 - (r.left + r.width / 2) : 0;
+    st.tw = cw - 2 * Math.abs(st.shift);
+    st.el.style.setProperty("--inset-l", Math.max(0, 2 * st.shift).toFixed(1) + "px");
+    st.el.style.setProperty("--inset-r", Math.max(0, -2 * st.shift).toFixed(1) + "px");
     renderCarousel(st);
   }
-  // durante il movimento nessun reel è "al centro": l'etichetta sotto sparisce
-  function clearCenter(st) {
-    st.items.forEach((item) => item.classList.remove("is-center"));
+  // porta il punto "off" al centro con una frenata morbida
+  function glideCarousel(st, to) {
+    st.vel = 0;
+    st.tween = { from: st.off, to, t0: performance.now(), dur: Math.min(900, 520 + Math.abs(to - st.off) * 0.25) };
+    st.idleUntil = performance.now() + 2600;
+    wakeCarousels();
   }
-  function settleCarousel(st) {
-    const c = ((Math.round(st.pos) % st.n) + st.n) % st.n;
-    st.items.forEach((item, i) => item.classList.toggle("is-center", i === c));
-    if (c === st.center) return;
-    st.center = c;
-    syncPlayback();
-  }
-  // movimento a tempo con frenata morbida (ease-out): veloce all'inizio, si posa piano.
-  // Un nuovo comando durante il movimento riparte dalla posizione attuale, senza scatti.
-  function moveCarousel(st, target) {
-    if (st.anim) cancelAnimationFrame(st.anim);
-    st.target = target;
-    const from = st.pos;
-    const dist = Math.abs(target - from);
-    if (dist < 0.0005) { st.anim = 0; st.pos = target; renderCarousel(st); settleCarousel(st); return; }
-    clearCenter(st);
-    const dur = Math.min(800, 460 + 110 * Math.max(0, dist - 1));
-    const t0 = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      st.pos = from + (target - from) * (1 - Math.pow(1 - t, 3));
-      renderCarousel(st);
-      if (t < 1) { st.anim = requestAnimationFrame(step); return; }
-      st.anim = 0;
-      st.pos = target;
-      settleCarousel(st);
+  // un solo ciclo per i caroselli che si vedono: scorrimento automatico, inerzia, movimenti morbidi
+  let carouselLoop = 0;
+  const carouselActive = (st) => !st.el.hidden && st.el.closest(".slide.is-active") && showcaseInView && !workCovered && modal.hidden && !document.hidden;
+  function wakeCarousels() {
+    if (carouselLoop) return;
+    let last = performance.now(), lastSync = 0;
+    const tick = (now) => {
+      const dt = Math.min(50, now - last);
+      last = now;
+      let any = false;
+      carousels.forEach((st) => {
+        if (!carouselActive(st)) return;
+        any = true;
+        if (st.drag) return;   // durante il trascinamento comanda il dito (pointermove)
+        if (st.tween) {
+          const t = Math.min(1, (now - st.tween.t0) / st.tween.dur);
+          st.off = st.tween.from + (st.tween.to - st.tween.from) * (1 - Math.pow(1 - t, 3));
+          if (t >= 1) st.tween = null;
+        } else if (Math.abs(st.vel) > 0.02) {
+          st.off += st.vel * dt;
+          st.vel *= Math.pow(0.94, dt / 16.7);
+        } else if (!st.hover && now > st.idleUntil && !st.el.querySelector(".video.is-unmuted")) {
+          st.off += (DRIFT * dt) / 1000;
+        } else return;
+        renderCarousel(st);
+      });
+      // quali reel suonano: qualche volta al secondo, non a ogni fotogramma
+      if (now - lastSync > 400) { lastSync = now; syncPlayback(); }
+      carouselLoop = any ? requestAnimationFrame(tick) : 0;
     };
-    st.anim = requestAnimationFrame(step);
+    carouselLoop = requestAnimationFrame(tick);
   }
-  // reel di un carosello: si vede (e quindi suona) solo se è fra quelli visibili.
-  // Telefono: solo il centrale, gli altri restano copertine. null = video non in un carosello
+  // reel di un carosello: suona se si vede (computer) o se è quello al centro (telefono).
+  // null = video non in un carosello
   function carouselShows(v) {
     const item = v.parentElement;
     if (!item || !item.classList.contains("reel-carousel__item")) return null;
-    const st = carousels.get(item.parentElement);
+    const st = carousels.get(item.closest(".reel-carousel"));
     if (!st) return null;
-    if (st.el.hidden) return false;   // il formato non scelto nell'interruttore
-    const a = Math.abs(Math.round(wrapD(st.items.indexOf(item) - st.center, st.n)));
-    return desktopMQ.matches ? a <= CAROUSEL[st.kind].show : a === 0;
+    if (st.el.hidden || !st.w) return false;   // il formato non scelto nell'interruttore
+    const x = st.cache[st.items.indexOf(item)].x;
+    if (x === undefined) return false;
+    return desktopMQ.matches ? Math.abs(x) < st.tw / 2 : Math.abs(x) < st.w * 0.5;
   }
   function setupCarousels(root) {
     root.querySelectorAll(".reel-carousel").forEach((el) => {
       const items = [...el.querySelectorAll(".reel-carousel__item")];
-      const st = { el, kind: el.dataset.kind, items, n: items.length, pos: 0, target: 0, w: 0, gap: 12, anim: 0, center: 0,
-        cache: items.map(() => ({})) };
+      const st = { el, kind: el.dataset.kind, items, n: items.length, off: 0, vel: 0, w: 0, gap: 12, cw: 0, tw: 0, shift: 0,
+        tween: null, drag: null, hover: false, idleUntil: 0, cache: items.map(() => ({})) };
       carousels.set(el, st);
-      items[0].classList.add("is-center");
-      const go = (delta) => moveCarousel(st, Math.round(st.target) + delta);
-      el.querySelector(".reel-carousel__arrow--prev").addEventListener("click", () => go(-1));
-      el.querySelector(".reel-carousel__arrow--next").addEventListener("click", () => go(1));
+      const span = () => st.w + st.gap;
+      // frecce: un reel avanti o indietro (dal punto in cui si sta già andando)
+      const step = (dir) => glideCarousel(st, (st.tween ? st.tween.to : Math.round(st.off / span()) * span()) + dir * span());
+      el.querySelector(".reel-carousel__arrow--prev").addEventListener("click", () => step(-1));
+      el.querySelector(".reel-carousel__arrow--next").addEventListener("click", () => step(1));
       el.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
-        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
       });
-      // trascinamento (mouse e dito): il carosello segue il dito, al rilascio si ferma sul reel più vicino
-      // tenendo conto della velocità. touch-action: pan-y (CSS) lascia alla pagina lo scroll verticale.
-      let down = null, dragged = false;
+      // col mouse sopra la fila si ferma (per scegliere con calma)
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") st.hover = true; });
+      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { st.hover = false; st.idleUntil = performance.now() + 800; } });
+      // trascinamento: la fila segue il dito; al rilascio continua con l'inerzia e rallenta da sola.
+      // touch-action: pan-y (CSS) lascia alla pagina lo scroll verticale.
+      let dragged = false;
       el.addEventListener("pointerdown", (e) => {
         if (e.button !== 0 || e.target.closest(".reel-carousel__arrow")) return;
-        if (st.anim) { cancelAnimationFrame(st.anim); st.anim = 0; }
-        down = { x: e.clientX, pos: st.pos, t: performance.now(), lastX: e.clientX, lastT: performance.now(), v: 0, id: e.pointerId };
+        st.tween = null;
+        st.vel = 0;
+        st.drag = { x: e.clientX, off: st.off, lastX: e.clientX, lastT: performance.now(), v: 0, id: e.pointerId, moved: false };
         dragged = false;
+        wakeCarousels();
       });
       el.addEventListener("pointermove", (e) => {
-        if (!down || e.pointerId !== down.id) return;
-        const dx = e.clientX - down.x;
-        if (!dragged && Math.abs(dx) > 6) { dragged = true; el.setPointerCapture(e.pointerId); el.classList.add("is-dragging"); clearCenter(st); }
-        if (!dragged) return;
+        const d = st.drag;
+        if (!d || e.pointerId !== d.id) return;
+        const dx = e.clientX - d.x;
+        if (!d.moved && Math.abs(dx) > 6) { d.moved = dragged = true; el.setPointerCapture(e.pointerId); el.classList.add("is-dragging"); }
+        if (!d.moved) return;
         const now = performance.now();
-        // velocità (px/ms) misurata su almeno un fotogramma, ammorbidita
-        const dt = now - down.lastT;
-        if (dt >= 16) {
-          down.v = down.v * 0.4 + ((e.clientX - down.lastX) / dt) * 0.6;
-          down.lastX = e.clientX; down.lastT = now;
+        const dt = now - d.lastT;
+        if (dt >= 12) {
+          d.v = d.v * 0.3 + (-(e.clientX - d.lastX) / dt) * 0.7;   // px/ms nel verso della fila
+          d.lastX = e.clientX; d.lastT = now;
         }
-        st.pos = down.pos - dx / carouselOffset(st, 1);
-        st.target = st.pos;
+        st.off = d.off - dx;
         renderCarousel(st);
       });
       const release = (e) => {
-        if (!down || e.pointerId !== down.id) return;
-        const wasDrag = dragged;
-        // fermo prima di lasciare: nessuno slancio
-        const v = performance.now() - down.lastT > 90 ? 0 : down.v;
-        down = null;
+        const d = st.drag;
+        if (!d || e.pointerId !== d.id) return;
+        st.drag = null;
         el.classList.remove("is-dragging");
-        if (wasDrag) {
-          // un colpo veloce va avanti di più reel
-          const fling = Math.max(-3, Math.min(3, (-v * 180) / carouselOffset(st, 1)));
-          moveCarousel(st, Math.round(st.pos + fling));
+        if (d.moved) {
+          // fermo prima di lasciare: niente slancio
+          st.vel = performance.now() - d.lastT > 90 ? 0 : Math.max(-4, Math.min(4, d.v));
+          st.idleUntil = performance.now() + 2600;
           setTimeout(() => { dragged = false; }, 0);
-        } else if (Math.round(st.pos) !== st.pos) moveCarousel(st, Math.round(st.pos));
+        }
       };
       el.addEventListener("pointerup", release);
       el.addEventListener("pointercancel", release);
       // click: dopo un trascinamento non apre niente; su un reel laterale lo porta al centro;
-      // sul centrale fa quello di sempre (player completo, o audio con il pulsante a barre)
+      // su quello al centro fa quello di sempre (player completo, o audio con il pulsante a barre)
       el.addEventListener("click", (e) => {
         const item = e.target.closest(".reel-carousel__item");
         if (!item) return;
         if (dragged) { e.preventDefault(); e.stopPropagation(); return; }
-        const d = Math.round(wrapD(items.indexOf(item) - st.target, st.n));
-        if (d !== 0) { e.preventDefault(); e.stopPropagation(); go(d); }
+        const x = st.cache[items.indexOf(item)].x || 0;
+        if (Math.abs(x) > st.w * 0.3) { e.preventDefault(); e.stopPropagation(); glideCarousel(st, st.off + x); }
       }, true);
-      // rotellina / trackpad in orizzontale: un reel alla volta (lo scroll verticale resta alla pagina)
-      let wheelAcc = 0, wheelLock = 0;
+      // trackpad in orizzontale: la fila scorre insieme alle dita (lo scroll verticale resta alla pagina)
       el.addEventListener("wheel", (e) => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         e.preventDefault();
-        if (performance.now() < wheelLock) return;
-        wheelAcc += e.deltaX;
-        if (Math.abs(wheelAcc) < 30) return;
-        go(Math.sign(wheelAcc));
-        wheelAcc = 0;
-        wheelLock = performance.now() + 320;
+        st.tween = null;
+        st.vel = 0;
+        st.off += e.deltaX;
+        st.idleUntil = performance.now() + 2000;
+        renderCarousel(st);
       }, { passive: false });
       // misure: quando cambia la larghezza (categoria mostrata, rotazione, finestra)
       let lastW = 0;
@@ -838,6 +843,18 @@
         track("Reel format", { format: btn.dataset.kind === "h" ? "horizontal" : "vertical" });
       });
     });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeCarousels(); });
+  }
+  // computer: l'interruttore sta accanto al titolo della categoria (riga del foglietto);
+  // telefono (dove il foglietto non c'è): sopra il carosello
+  function placeReelSwitch() {
+    const sw = document.querySelector(".reel-switch");
+    const note = showcase && showcase.querySelector(".showcase__note");
+    if (!sw || !note) return;
+    const home = document.querySelector(".slide--carousel");
+    const inNote = desktopMQ.matches && note.dataset.cat === (home && home.dataset.category);
+    if (inNote && sw.parentElement !== note) note.insertBefore(sw, note.querySelector(".showcase__note-text"));
+    if (!inNote && sw.parentElement !== home && home) home.prepend(sw);
   }
   // l'altezza disponibile sul computer dipende dalla scena: si rimisura quando cambia
   const relayoutCarousels = () => carousels.forEach((st) => layoutCarousel(st));
@@ -891,7 +908,7 @@
     }
     onResize(layoutShowcase);
     onResize(() => requestAnimationFrame(measureNote));
-    desktopMQ.addEventListener("change", () => { layoutShowcase(); activeIndex = -1; setActive(0); updateFromScroll(); });
+    desktopMQ.addEventListener("change", () => { placeReelSwitch(); layoutShowcase(); activeIndex = -1; setActive(0); updateFromScroll(); });
 
     // video in pausa quando lo showcase non è sullo schermo
     new IntersectionObserver(([e]) => { showcaseInView = e.isIntersecting; syncPlayback(); }, { threshold: 0.2 }).observe(showcase);
@@ -1006,13 +1023,17 @@
   // (non le pagine dei reel: fino a 15 player caricati per chi magari non ci arriva mai).
   // Telefono e tablet: i reel restano miniature, senza player di sfondo (15 insieme pesano
   // troppo su rete mobile e batteria); il tocco apre il video completo.
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
   function syncPlayback() {
+    if (carousels.size) wakeCarousels();
     items.forEach((p, j) => p.querySelectorAll(".video").forEach((v) => {
       const inCarousel = carouselShows(v);
       const play = j === activeIndex && showcaseInView && !workCovered && modal.hidden && inCarousel !== false;
       const reels = p.classList.contains("slide--reels");
       // caroselli: si caricano solo i reel che si vedono; griglie di reel: niente player sul telefono
-      if (inCarousel !== null ? play : !(reels && !desktopMQ.matches) && (play || (j === activeIndex + 1 && !reels))) loadVideo(v);
+      // (nei caroselli il player nuovo si crea quando il browser è libero: non interrompe lo scorrimento)
+      if (inCarousel !== null) { if (play && !videos.has(v)) idle(() => loadVideo(v)); }
+      else if (!(reels && !desktopMQ.matches) && (play || (j === activeIndex + 1 && !reels))) loadVideo(v);
       const s = videos.get(v);
       if (!s) return;
       s.visible = play;
@@ -1071,6 +1092,7 @@
       note.hidden = !category || !category.intro;
       note.dataset.cat = category ? category.id : "";
     });
+    placeReelSwitch();
     measureNote();
   }
   function measureNote() {

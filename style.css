@@ -2596,15 +2596,23 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
    Il reel al centro è il più grande, quelli ai lati più piccoli e scuriti (--dim).
    Posizioni, misure e altezza arrivano da main.js; qui solo l'aspetto. */
 .slide--carousel { width: 100%; }
-/* interruttore Vertical / Horizontal sotto la descrizione di Social: il formato scelto è giallo */
+/* interruttore Vertical / Horizontal: il formato scelto è giallo.
+   Computer: accanto al titolo della categoria; telefono: sopra il carosello */
 .reel-switch {
   display: flex;
   justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: clamp(1rem, 0.6rem + 1.2vh, 1.75rem);
+  gap: 0.4rem;
+  margin-bottom: 1rem;
 }
+.showcase__note .reel-switch {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0 0 0.85rem 0.6rem;   /* stesso margine sotto del titolo giallo: stanno sulla stessa riga */
+}
+.showcase__note .showcase__note-label { vertical-align: middle; }
+.showcase__note .reel-switch__btn { padding-block: 0.62em 0.58em; }
 .reel-switch__btn {
-  padding: 0.7em 1.3em;
+  padding: 0.65em 1.1em;
   border: 1px solid var(--c-line-strong);
   color: var(--c-text-muted);
   cursor: pointer;
@@ -2621,7 +2629,9 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   position: relative;
   width: 100%;
   height: 60svh;
-  margin-bottom: 2.6rem;   /* spazio per la categoria sotto il reel al centro */
+  /* sotto c'è la categoria del reel al centro: il bordo sfumato la comprende */
+  padding-bottom: 2.4rem;
+  box-sizing: content-box;
   overflow-x: clip;   /* i laterali escono dai bordi tagliati; in verticale le ombre restano */
   touch-action: pan-y;   /* lo scroll verticale resta alla pagina, quello orizzontale gira il carosello */
   user-select: none;
@@ -2632,6 +2642,13 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
 .reel-carousel.is-entering { animation: reels-in 0.6s var(--ease) both; }
 @keyframes reels-in { from { opacity: 0; } to { opacity: 1; } }
 .reel-carousel.is-dragging { cursor: grabbing; }
+/* i reel (con la categoria sotto) entrano ed escono dai bordi in dissolvenza; le frecce restano fuori */
+.reel-carousel__track {
+  position: absolute;
+  inset: 0 var(--inset-r, 0px) 0 var(--inset-l, 0px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
 .reel-carousel.is-dragging .video__open { cursor: grabbing; }
 /* altezza massima disponibile (letta da main.js) */
 .reel-carousel__sizer {
@@ -2639,14 +2656,14 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   top: 0;
   left: 0;
   width: 0;
-  height: min(62svh, 560px);
+  height: min(54svh, 470px);
   pointer-events: none;
   visibility: hidden;
 }
 .reel-carousel__item {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 0;
   will-change: transform;
 }
 .reel-carousel__item .video {
@@ -2666,6 +2683,7 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   pointer-events: none;
 }
 /* categoria del reel (padel, music…): solo sotto quello al centro, compare quando si ferma */
+/* categoria del reel (padel, music…): si accende avvicinandosi al centro (--lens da main.js) */
 .reel-carousel__tag {
   position: absolute;
   left: 0;
@@ -2674,22 +2692,15 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   margin-top: 0.75rem;
   text-align: center;
   color: var(--c-text-muted);
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  opacity: var(--lens, 0);
   pointer-events: none;
-}
-.reel-carousel__item.is-center .reel-carousel__tag {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s var(--ease) 0.05s, transform 0.5s var(--ease) 0.05s;
 }
 /* audio solo sul reel al centro */
 .reel-carousel__item:not(.is-center) .video__sound { opacity: 0; pointer-events: none; }
 .reel-carousel__item.is-center .video__sound { transition: opacity 0.4s var(--ease); }
 .reel-carousel__arrow {
   position: absolute;
-  top: 50%;
+  top: calc((100% - 2.4rem) / 2);
   z-index: 200;
   display: grid;
   place-items: center;
@@ -2704,8 +2715,8 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
 .reel-carousel__arrow svg { width: 30px; height: 30px; }
 .reel-carousel__arrow:hover,
 .reel-carousel__arrow:focus-visible { opacity: 1; }
-.reel-carousel__arrow--prev { left: 0; }
-.reel-carousel__arrow--next { right: 0; }
+.reel-carousel__arrow--prev { left: var(--inset-l, 0px); }
+.reel-carousel__arrow--next { right: var(--inset-r, 0px); }
 /* telefono: sui caroselli le freccine dello showcase lasciano il posto a quelle del carosello */
 .showcase.is-carousel .showcase__swipe { display: none; }
 /* una sola pagina (Social): il pallino da solo non serve */
@@ -2713,7 +2724,7 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
 @media (min-width: 1024px) {
   /* sotto il foglietto della categoria: stessa altezza che aveva la griglia dei reel */
   /* tolti interruttore ed etichetta sotto il reel */
-  .reel-carousel__sizer { height: calc(var(--stage-h, 760px) - 110px - var(--note-h, 0px) - 5.25rem - 4.5rem); }
+  .reel-carousel__sizer { height: min(400px, calc(var(--stage-h, 760px) - 110px - var(--note-h, 0px) - 5.25rem - 2.4rem)); }
   .reel-carousel__arrow svg { width: 38px; height: 38px; }
 }
 
