@@ -458,6 +458,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "fulmi 4",
+      "tag": "Music",
       "poster": "assets/reels/1173049098.webp"
     },
     {
@@ -466,6 +467,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "zz final + intro",
+      "tag": "Basketball",
       "poster": "assets/reels/1173056193.webp"
     },
     {
@@ -474,6 +476,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "Zanzibar reel",
+      "tag": "Travel",
       "poster": "assets/reels/1171957086.webp"
     },
     {
@@ -482,6 +485,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "ZVV final",
+      "tag": "Personal",
       "poster": "assets/reels/1171973313.webp"
     },
     {
@@ -490,6 +494,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "amden FINAL",
+      "tag": "Personal",
       "poster": "assets/reels/1172567349.webp"
     },
     {
@@ -498,6 +503,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "TL_Reel v3",
+      "tag": "Travel",
       "poster": "assets/reels/1172582337.webp"
     },
     {
@@ -506,6 +512,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "Urban Rhythm",
+      "tag": "Personal",
       "poster": "assets/reels/1172300494.webp"
     },
     {
@@ -514,6 +521,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "fulmi 2",
+      "tag": "Music",
       "poster": "assets/reels/1173049036.webp"
     },
     {
@@ -522,6 +530,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "fulm1",
+      "tag": "Music",
       "poster": "assets/reels/1173048995.webp"
     },
     {
@@ -530,6 +539,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "speed friending 3",
+      "tag": "Event night",
       "poster": "assets/reels/1196037987.webp"
     },
     {
@@ -538,6 +548,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "speed friending 2",
+      "tag": "Event night",
       "poster": "assets/reels/1196037935.webp"
     },
     {
@@ -546,6 +557,7 @@
       "hash": "",
       "orientation": "horizontal",
       "label": "sopravvivo stanza piccola",
+      "tag": "Music",
       "poster": "assets/reels/1196609442.webp"
     },
     {
@@ -554,6 +566,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "Model final 422 HQ",
+      "tag": "Fashion",
       "poster": "assets/reels/1172574784.webp"
     },
     {
@@ -562,6 +575,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "expat friday",
+      "tag": "Event night",
       "poster": "assets/reels/1252054951.webp"
     },
     {
@@ -570,6 +584,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "REEL1-pubquiz (Moved to vertical grid)",
+      "tag": "Event night",
       "poster": "assets/reels/1196037864.webp"
     },
     {
@@ -578,6 +593,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "yoga 1",
+      "tag": "Yoga",
       "poster": "assets/reels/1252054950.webp"
     },
     {
@@ -586,6 +602,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "Tomo",
+      "tag": "Personal",
       "poster": "assets/reels/1172331391.webp"
     },
     {
@@ -594,6 +611,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "REEL3-bouldering",
+      "tag": "Bouldering",
       "poster": "assets/reels/1196037590.webp"
     },
     {
@@ -602,6 +620,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "silent boat party",
+      "tag": "Event night",
       "poster": "assets/reels/1252054954.webp"
     },
     {
@@ -610,6 +629,7 @@
       "hash": "ea998b76e0",
       "orientation": "vertical",
       "label": "Padelta",
+      "tag": "Padel",
       "poster": "assets/reels/1196095624.webp"
     },
     {
@@ -618,6 +638,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "ZZ 2025 (song 1)",
+      "tag": "Basketball",
       "poster": "assets/reels/1171988923.webp"
     },
     {
@@ -626,6 +647,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "music text AE",
+      "tag": "Music",
       "poster": "assets/reels/1173050896.webp"
     },
     {
@@ -634,6 +656,7 @@
       "hash": "",
       "orientation": "vertical",
       "label": "REEL2- bouldering",
+      "tag": "Bouldering",
       "poster": "assets/reels/1196037591.webp"
     }
   ],
