@@ -187,11 +187,11 @@
       "thumbnail": "assets/posters/security-cafe.webp"
     },
     {
-      "id": "gs1-exd-2026",
-      "title": "GS1 EXD 2026",
+      "id": "gs1-logistic",
+      "title": "GS1 Logistic",
       "subtitle": "",
       "category": "aftermovie",
-      "vimeo": "1206485408",
+      "vimeo": "1206485546",
       "credits": [
         "Agency: Kordial",
         "Videographer: Matteo Fain, Damian Ruchti",
@@ -208,7 +208,7 @@
           "alt": "GS1"
         }
       ],
-      "thumbnail": "assets/posters/gs1-exd-2026.webp"
+      "thumbnail": "assets/posters/gs1-logistic.webp"
     },
     {
       "id": "nordstern-basel",
@@ -251,30 +251,6 @@
         }
       ],
       "thumbnail": "assets/posters/sgaim-ssmig-ssgim.webp"
-    },
-    {
-      "id": "gs1-logistic",
-      "title": "GS1 Logistic",
-      "subtitle": "",
-      "category": "aftermovie",
-      "vimeo": "1206485546",
-      "credits": [
-        "Agency: Kordial",
-        "Videographer: Matteo Fain, Damian Ruchti",
-        "Editor: Matteo Fain",
-        "Color: Damian Ruchti"
-      ],
-      "logos": [
-        {
-          "src": "assets/logos/kordial.webp",
-          "alt": "Kordial"
-        },
-        {
-          "src": "assets/logos/gs1.webp",
-          "alt": "GS1"
-        }
-      ],
-      "thumbnail": "assets/posters/gs1-logistic.webp"
     },
     {
       "id": "chris",
