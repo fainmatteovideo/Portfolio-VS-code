@@ -2406,8 +2406,7 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   }
 }
 
-/* Social, col mouse: il reel sotto il cursore si ingrandisce sul posto (cursore normale, niente lente)
-   (l'origine dell'ingrandimento verso l'interno della griglia arriva da main.js) */
+/* Social, col mouse: il reel sotto il cursore si ingrandisce appena, dal suo centro (cursore normale) */
 @media (hover: hover) and (pointer: fine) {
   .slide[data-category="social"] .slide__grid .video {
     z-index: 0;
@@ -2434,8 +2433,8 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   .slide[data-category="social"] .slide__grid .video__open { cursor: inherit; }
   .slide[data-category="social"] .slide__grid .video:hover {
     z-index: 5;
-    transform: scale(1.45);
-    box-shadow: 0 0 0 5px var(--c-ink), 0 34px 90px rgba(0, 0, 0, 0.7);
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px var(--c-ink), 0 20px 50px rgba(0, 0, 0, 0.6);
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       filter 0.5s ease, z-index 0s;
   }
