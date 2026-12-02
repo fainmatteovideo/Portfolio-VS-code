@@ -2592,6 +2592,84 @@ a > .arrow:first-child { margin: 0 0.35em 0 0; }
   }
 }
 
+/* --- Social: caroselli infiniti di reel (main.js: setupCarousels) ---------
+   Il reel al centro è il più grande, quelli ai lati più piccoli e scuriti (--dim).
+   Posizioni, misure e altezza arrivano da main.js; qui solo l'aspetto. */
+.slide--carousel { width: 100%; }
+.reel-carousel {
+  position: relative;
+  width: 100%;
+  height: 60svh;
+  overflow-x: clip;   /* i laterali escono dai bordi tagliati; in verticale le ombre restano */
+  touch-action: pan-y;   /* lo scroll verticale resta alla pagina, quello orizzontale gira il carosello */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.reel-carousel.is-dragging { cursor: grabbing; }
+.reel-carousel.is-dragging .video__open { cursor: grabbing; }
+/* altezza massima disponibile (letta da main.js) */
+.reel-carousel__sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: min(62svh, 560px);
+  pointer-events: none;
+  visibility: hidden;
+}
+.reel-carousel__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  will-change: transform;
+}
+.reel-carousel__item .video {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.reel-carousel__item .video__poster { -webkit-user-drag: none; }
+/* velo scuro sui laterali: più sono lontani dal centro, più sono scuri */
+.reel-carousel__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--c-ink);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+/* audio solo sul reel al centro */
+.reel-carousel__item:not(.is-center) .video__sound { opacity: 0; pointer-events: none; }
+.reel-carousel__item.is-center .video__sound { transition: opacity 0.4s var(--ease); }
+.reel-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 64px;
+  color: var(--c-text);
+  opacity: 0.55;
+  transform: translateY(-50%);
+  transition: opacity 0.3s var(--ease);
+  cursor: pointer;
+}
+.reel-carousel__arrow svg { width: 30px; height: 30px; }
+.reel-carousel__arrow:hover,
+.reel-carousel__arrow:focus-visible { opacity: 1; }
+.reel-carousel__arrow--prev { left: 0; }
+.reel-carousel__arrow--next { right: 0; }
+/* telefono: sui caroselli le freccine dello showcase lasciano il posto a quelle del carosello */
+.showcase.is-carousel .showcase__swipe { display: none; }
+@media (min-width: 1024px) {
+  /* sotto il foglietto della categoria: stessa altezza che aveva la griglia dei reel */
+  .reel-carousel__sizer { height: calc(var(--stage-h, 760px) - 110px - var(--note-h, 0px) - 5.25rem); }
+  .reel-carousel__arrow svg { width: 38px; height: 38px; }
+}
+
 /* ==========================================================================
    Categoria Photo: tre file di stills che scorrono in orizzontale
    ========================================================================== */

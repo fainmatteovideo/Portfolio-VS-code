@@ -395,8 +395,26 @@
       const size = Math.ceil(items.length / n);
       return Array.from({ length: n }, (_, i) => items.slice(i * size, (i + 1) * size)).filter((p) => p.length);
     };
+    // Social: un carosello infinito per formato (verticali, poi orizzontali), vedi setupCarousel
+    const carousel = ({ id: category, label }, group, name, items, kind) => {
+      const n = items.length;
+      const title = (i) => `${label} reel ${i + 1} of ${n} (${kind === "h" ? "horizontal" : "vertical"})`;
+      return `<article class="slide slide--reels slide--carousel" data-category="${esc(category)}" data-group="${group}" data-name="${name}">
+        <p class="slide__num label"></p>
+        <div class="reel-carousel reel-carousel--${kind}" data-kind="${kind}" role="group" aria-roledescription="carousel" aria-label="${esc(name)}">
+          <span class="reel-carousel__sizer" aria-hidden="true"></span>
+          ${items.map((r, i) => `<div class="reel-carousel__item">${videoHTML(r.vimeo, r.hash, title(i), r.poster)}</div>`).join("")}
+          <button class="reel-carousel__arrow reel-carousel__arrow--prev" type="button" aria-label="Previous reel">${ARROW("M15 5l-7 7 7 7")}</button>
+          <button class="reel-carousel__arrow reel-carousel__arrow--next" type="button" aria-label="Next reel">${ARROW("M9 5l7 7-7 7")}</button>
+        </div>
+      </article>`;
+    };
     return categories.map((category) => {
       const of = (o) => reels.filter((r) => r.category === category.id && r.orientation === o);
+      if (category.id === "social") {
+        return (of("vertical").length ? carousel(category, "9:16", "Vertical reels", of("vertical"), "v") : "") +
+          (of("horizontal").length ? carousel(category, "16:9", "Horizontal reels", of("horizontal"), "h") : "");
+      }
       const h = pages(of("horizontal"));
       const v = of("vertical").length ? [of("vertical")] : [];
       const hs = h.map((p, i) => slide(category, "16:9", `Horizontal reels${h.length > 1 ? " " + (i + 1) : ""}`, p, "h"));
@@ -604,6 +622,171 @@
   let showcase = null, stage = null, dotsNav = null, items = [], activeIndex = -1;
   let stageTop = 0, stageH = 0;
 
+  /* --- Social: caroselli infiniti di reel ---------------------------------- */
+  // Il reel al centro è il più grande; quelli ai lati sempre più piccoli e un po' scuri (effetto lente).
+  // Niente copie: ogni reel si mette alla sua distanza "avvolta" dal centro, così il giro non finisce.
+  // Verticali: 5 visibili; orizzontali: il centrale e i due laterali, tagliati ai bordi.
+  const carousels = new Map(); // elemento .reel-carousel -> stato
+  const CAROUSEL = {
+    v: { scales: [1, 0.8, 0.62, 0.5], show: 2, ar: 9 / 16 },
+    h: { scales: [1, 0.72, 0.55, 0.45], show: 1, ar: 16 / 9 },
+  };
+  const wrapD = (d, n) => ((((d + n / 2) % n) + n) % n) - n / 2;   // distanza dal centro in [-n/2, n/2)
+  const lerpAt = (arr, a) => {
+    const k = Math.min(arr.length - 2, Math.floor(a));
+    return arr[k] + (arr[k + 1] - arr[k]) * Math.min(1, a - k);
+  };
+  function carouselOffset(st, a) {
+    // distanza in px dal centro per una distanza "a" (in reel): metà del reel, spazio, metà del successivo…
+    const { scales } = CAROUSEL[st.kind];
+    const x = [0];
+    for (let k = 1; k < scales.length; k++) x.push(x[k - 1] + st.w * (scales[k - 1] + scales[k]) / 2 + st.gap);
+    return lerpAt(x, a);
+  }
+  function renderCarousel(st) {
+    const { scales, show } = CAROUSEL[st.kind];
+    st.items.forEach((item, i) => {
+      const d = wrapD(i - st.pos, st.n);
+      const a = Math.abs(d);
+      const op = Math.max(0, Math.min(1, show + 1 - a));
+      item.style.transform = `translate(-50%, -50%) translateX(${(Math.sign(d) * carouselOffset(st, a)).toFixed(1)}px) scale(${lerpAt(scales, a).toFixed(4)})`;
+      item.style.opacity = op.toFixed(3);
+      item.style.visibility = op > 0 ? "" : "hidden";
+      item.style.zIndex = String(100 - Math.round(a * 10));
+      item.style.setProperty("--dim", Math.min(0.6, a * 0.28).toFixed(3));
+    });
+  }
+  function layoutCarousel(st) {
+    const cw = st.el.clientWidth;
+    if (!cw) return;
+    const { scales, ar } = CAROUSEL[st.kind];
+    const desk = desktopMQ.matches;
+    const maxH = st.el.querySelector(".reel-carousel__sizer").offsetHeight;
+    st.gap = desk ? 18 : 12;
+    // computer: i verticali stanno tutti e 5 nella larghezza; gli orizzontali hanno il centrale grande
+    const fit = st.kind === "v"
+      ? (desk ? (cw - 4 * st.gap) / (1 + 2 * scales[1] + 2 * scales[2]) : cw * 0.52)
+      : (desk ? cw * 0.56 : cw * 0.8);
+    st.w = Math.min(maxH * ar, fit);
+    st.el.style.height = Math.round(st.w / ar) + "px";
+    st.items.forEach((item) => { item.style.width = st.w + "px"; item.style.height = st.w / ar + "px"; });
+    renderCarousel(st);
+  }
+  function settleCarousel(st) {
+    const c = ((Math.round(st.pos) % st.n) + st.n) % st.n;
+    st.items.forEach((item, i) => item.classList.toggle("is-center", i === c));
+    if (c === st.center) return;
+    st.center = c;
+    syncPlayback();
+  }
+  function moveCarousel(st, target) {
+    st.target = target;
+    if (st.anim) return;
+    const step = () => {
+      const diff = st.target - st.pos;
+      st.pos = Math.abs(diff) < 0.002 ? st.target : st.pos + diff * 0.14;
+      renderCarousel(st);
+      if (st.pos !== st.target) { st.anim = requestAnimationFrame(step); return; }
+      st.anim = 0;
+      settleCarousel(st);
+    };
+    st.anim = requestAnimationFrame(step);
+  }
+  // reel di un carosello: si vede (e quindi suona) solo se è fra quelli visibili.
+  // Telefono: solo il centrale, gli altri restano copertine. null = video non in un carosello
+  function carouselShows(v) {
+    const item = v.parentElement;
+    if (!item || !item.classList.contains("reel-carousel__item")) return null;
+    const st = carousels.get(item.parentElement);
+    if (!st) return null;
+    const a = Math.abs(Math.round(wrapD(st.items.indexOf(item) - st.center, st.n)));
+    return desktopMQ.matches ? a <= CAROUSEL[st.kind].show : a === 0;
+  }
+  function setupCarousels(root) {
+    root.querySelectorAll(".reel-carousel").forEach((el) => {
+      const items = [...el.querySelectorAll(".reel-carousel__item")];
+      const st = { el, kind: el.dataset.kind, items, n: items.length, pos: 0, target: 0, w: 0, gap: 12, anim: 0, center: 0 };
+      carousels.set(el, st);
+      items[0].classList.add("is-center");
+      const go = (delta) => moveCarousel(st, Math.round(st.target) + delta);
+      el.querySelector(".reel-carousel__arrow--prev").addEventListener("click", () => go(-1));
+      el.querySelector(".reel-carousel__arrow--next").addEventListener("click", () => go(1));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      });
+      // trascinamento (mouse e dito): il carosello segue il dito, al rilascio si ferma sul reel più vicino
+      // tenendo conto della velocità. touch-action: pan-y (CSS) lascia alla pagina lo scroll verticale.
+      let down = null, dragged = false;
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest(".reel-carousel__arrow")) return;
+        if (st.anim) { cancelAnimationFrame(st.anim); st.anim = 0; }
+        down = { x: e.clientX, pos: st.pos, t: performance.now(), lastX: e.clientX, lastT: performance.now(), v: 0, id: e.pointerId };
+        dragged = false;
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!down || e.pointerId !== down.id) return;
+        const dx = e.clientX - down.x;
+        if (!dragged && Math.abs(dx) > 6) { dragged = true; el.setPointerCapture(e.pointerId); el.classList.add("is-dragging"); }
+        if (!dragged) return;
+        const now = performance.now();
+        // velocità (px/ms) misurata su almeno un fotogramma, ammorbidita
+        const dt = now - down.lastT;
+        if (dt >= 16) {
+          down.v = down.v * 0.4 + ((e.clientX - down.lastX) / dt) * 0.6;
+          down.lastX = e.clientX; down.lastT = now;
+        }
+        st.pos = down.pos - dx / carouselOffset(st, 1);
+        st.target = st.pos;
+        renderCarousel(st);
+      });
+      const release = (e) => {
+        if (!down || e.pointerId !== down.id) return;
+        const wasDrag = dragged;
+        // fermo prima di lasciare: nessuno slancio
+        const v = performance.now() - down.lastT > 90 ? 0 : down.v;
+        down = null;
+        el.classList.remove("is-dragging");
+        if (wasDrag) {
+          // un colpo veloce va avanti di più reel
+          const fling = Math.max(-3, Math.min(3, (-v * 180) / carouselOffset(st, 1)));
+          moveCarousel(st, Math.round(st.pos + fling));
+          setTimeout(() => { dragged = false; }, 0);
+        } else if (Math.round(st.pos) !== st.pos) moveCarousel(st, Math.round(st.pos));
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      // click: dopo un trascinamento non apre niente; su un reel laterale lo porta al centro;
+      // sul centrale fa quello di sempre (player completo, o audio con il pulsante a barre)
+      el.addEventListener("click", (e) => {
+        const item = e.target.closest(".reel-carousel__item");
+        if (!item) return;
+        if (dragged) { e.preventDefault(); e.stopPropagation(); return; }
+        const d = Math.round(wrapD(items.indexOf(item) - st.target, st.n));
+        if (d !== 0) { e.preventDefault(); e.stopPropagation(); go(d); }
+      }, true);
+      // rotellina / trackpad in orizzontale: un reel alla volta (lo scroll verticale resta alla pagina)
+      let wheelAcc = 0, wheelLock = 0;
+      el.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        if (performance.now() < wheelLock) return;
+        wheelAcc += e.deltaX;
+        if (Math.abs(wheelAcc) < 30) return;
+        go(Math.sign(wheelAcc));
+        wheelAcc = 0;
+        wheelLock = performance.now() + 320;
+      }, { passive: false });
+      // misure: quando cambia la larghezza (categoria mostrata, rotazione, finestra)
+      let lastW = 0;
+      const relayout = () => { if (el.clientWidth !== lastW) { lastW = el.clientWidth; layoutCarousel(st); } };
+      if ("ResizeObserver" in window) new ResizeObserver(relayout).observe(el);
+      layoutCarousel(st);
+    });
+  }
+  // l'altezza disponibile sul computer dipende dalla scena: si rimisura quando cambia
+  const relayoutCarousels = () => carousels.forEach((st) => layoutCarousel(st));
+
   function setupShowcase() {
     showcase = list.querySelector(".showcase");
     stage = list.querySelector(".showcase__stage");
@@ -691,6 +874,7 @@
       work.style.setProperty("--stage-h", stageH + "px");
       list.style.height = stageH + (items.length - 1) * window.innerHeight * stepFor(items.length) + "px";
       stage.style.height = "";
+      relayoutCarousels();
     } else {
       list.style.height = "";
       fitStage();
@@ -734,6 +918,7 @@
     showcase.classList.toggle("is-first", activeIndex <= 0);
     showcase.classList.toggle("is-last", activeIndex >= items.length - 1);
     showcase.classList.toggle("is-single", items.length < 2);
+    showcase.classList.toggle("is-carousel", !!active && active.classList.contains("slide--carousel"));
   }
   // le slide cambiano altezza quando arrivano loghi e font: lo stage le segue
   const slideResize = "ResizeObserver" in window ? new ResizeObserver(() => fitStage()) : null;
@@ -768,9 +953,11 @@
   // troppo su rete mobile e batteria); il tocco apre il video completo.
   function syncPlayback() {
     items.forEach((p, j) => p.querySelectorAll(".video").forEach((v) => {
-      const play = j === activeIndex && showcaseInView && !workCovered && modal.hidden;
+      const inCarousel = carouselShows(v);
+      const play = j === activeIndex && showcaseInView && !workCovered && modal.hidden && inCarousel !== false;
       const reels = p.classList.contains("slide--reels");
-      if (!(reels && !desktopMQ.matches) && (play || (j === activeIndex + 1 && !reels))) loadVideo(v);
+      // caroselli: si caricano solo i reel che si vedono; griglie di reel: niente player sul telefono
+      if (inCarousel !== null ? play : !(reels && !desktopMQ.matches) && (play || (j === activeIndex + 1 && !reels))) loadVideo(v);
       const s = videos.get(v);
       if (!s) return;
       s.visible = play;
@@ -838,6 +1025,7 @@
     const slide = stage && stage.querySelector(".slide:not([hidden])");
     showcase.classList.toggle("is-reels", !!slide && slide.classList.contains("slide--reels"));
     showcase.style.setProperty("--note-h", (note.hidden ? 0 : note.offsetHeight) + "px");
+    relayoutCarousels();   // lo spazio sotto il foglietto cambia l'altezza dei caroselli
     // progetti: il foglietto parte all'altezza del bordo alto del video
     // (offsetTop ignora gli effetti di entrata delle slide)
     const media = slide && !showcase.classList.contains("is-reels") && slide.querySelector(":scope > .video");
@@ -1371,6 +1559,7 @@
           <div class="showcase__stage">${data.projects.map(projectHTML).join("")}${reelSlidesHTML(data.reels, data.categories)}</div>
         </div>`;
       setupShowcase();
+      setupCarousels(list);
       buildPhotoWall(data.photos || []);
       const projectLogoBase = window.matchMedia("(min-width: 768px)").matches ? 60 : 40;
       list.querySelectorAll(".project__logos img").forEach((img) => sizeLogo(img, projectLogoBase));
